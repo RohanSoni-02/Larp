@@ -99,6 +99,10 @@ function RootNavigator() {
         <Stack.Screen name="user/[id]" options={{ presentation: 'card' }} />
         <Stack.Screen name="post/[id]" options={{ presentation: 'card' }} />
         <Stack.Screen name="session/focus" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        <Stack.Screen
+          name="session/capture"
+          options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: '#000' } }}
+        />
         <Stack.Screen name="session/template" options={{ presentation: 'modal' }} />
         <Stack.Screen name="create/index" options={{ presentation: 'modal' }} />
         <Stack.Screen name="create/room" options={{ presentation: 'modal' }} />

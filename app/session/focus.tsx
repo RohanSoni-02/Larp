@@ -71,7 +71,17 @@ export default function FocusScreen() {
           <Icon name="chevron-down" size={18} color="#FFFFFF" weight="semibold" />
         </PressableScale>
         <Text style={styles.topMeta}>{plan ? plan.name : 'Free practice'}</Text>
-        <View style={styles.exitSpacer} />
+        <PressableScale
+          onPress={() => router.push('/session/capture')}
+          scale={0.9}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={active.localMedia ? 'Replace your proof photo or clip' : 'Take a proof photo or clip'}
+          style={styles.exit}
+        >
+          <Icon name="camera" size={18} color="#FFFFFF" weight="semibold" />
+          {active.localMedia ? <View style={styles.proofDot} /> : null}
+        </PressableScale>
       </View>
 
       <View style={styles.center}>
@@ -106,6 +116,9 @@ export default function FocusScreen() {
             Up next: {pos.next.label} · {pos.next.minutes} min
           </Text>
         ) : null}
+        {active.localMedia ? (
+          <Text style={styles.proof}>Proof {active.localMedia.kind === 'image' ? 'photo' : 'clip'} added</Text>
+        ) : null}
       </View>
 
       <View style={styles.bottom}>
@@ -132,13 +145,24 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG, paddingHorizontal: 24 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   exit: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#ffffff14', alignItems: 'center', justifyContent: 'center' },
-  exitSpacer: { width: 40 },
+  proofDot: {
+    position: 'absolute',
+    top: 7,
+    right: 7,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    borderWidth: 1.5,
+    borderColor: BG,
+    backgroundColor: '#4ADE80',
+  },
   topMeta: { color: '#ffffff99', fontFamily: fonts.bodyBold, fontSize: 14.5 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   blockName: { color: ACCENT, fontFamily: fonts.display, fontSize: 18, letterSpacing: -0.3 },
   clock: { color: '#fff', fontFamily: fonts.numHeavy, fontSize: 96, lineHeight: 98, fontVariant: ['tabular-nums'], marginTop: 2 },
   total: { color: '#ffffff99', fontFamily: fonts.body, fontSize: 14, marginTop: 6, textAlign: 'center' },
   next: { color: '#ffffffcc', fontFamily: fonts.bodyBold, fontSize: 15, marginTop: 22 },
+  proof: { color: '#4ADE80', fontFamily: fonts.bodyBold, fontSize: 13.5, marginTop: 10 },
   big: { color: '#fff', fontFamily: fonts.displayHeavy, fontSize: 26, letterSpacing: -0.7, textAlign: 'center' },
   bottom: { gap: 10 },
   primary: { flexDirection: 'row', gap: 8, backgroundColor: ACCENT, borderRadius: 999, height: 60, alignItems: 'center', justifyContent: 'center' },

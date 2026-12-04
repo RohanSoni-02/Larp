@@ -1,6 +1,6 @@
-import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as VideoThumbnails from 'expo-video-thumbnails';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -14,6 +14,7 @@ import { ProgressBar } from '@/src/components/ProgressBar';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { useLogStandardAttempt, useStandards } from '@/src/features/explore/hooks';
 import { saveActiveSession } from '@/src/features/session/api';
+import { pickProofFromLibrary, type Proof } from '@/src/features/session/proof';
 import { blockAt, planMinutes, PRESET_PLANS, type SessionPlan } from '@/src/features/templates/blocks';
 import { useMyTemplates } from '@/src/features/templates/hooks';
 import { useMyPortfolio, useSkillTree } from '@/src/features/trees/hooks';
@@ -21,8 +22,6 @@ import { useUsableSkills } from '@/src/features/skills/hooks';
 import { formatClock } from '@/src/lib/format';
 import { elapsedSec, useSessionStore } from '@/src/stores/session';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
-
-const MAX_CLIP_MS = 30_000;
 
 export default function NewSessionScreen() {
   const { colors } = useTheme();
@@ -93,43 +92,9 @@ export default function NewSessionScreen() {
     else setPendingPlan(next);
   };
 
-  const attachAsset = (asset: ImagePicker.ImagePickerAsset) => {
-    const isVideo = asset.type === 'video';
-    if (isVideo && (asset.duration ?? 0) > MAX_CLIP_MS + 500) {
-      Alert.alert('Clip too long', 'Proof clips can be up to 30 seconds. Trim it and try again.');
-      return;
-    }
-    store.setMedia({ uri: asset.uri, kind: isVideo ? 'video' : 'image', durationMs: isVideo ? asset.duration : null });
-  };
-
-  const pickPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images', 'videos'],
-      quality: 0.8,
-      videoMaxDuration: 30,
-      allowsEditing: false,
-    });
-    const asset = result.assets?.[0];
-    if (!result.canceled && asset) attachAsset(asset);
-  };
-
-  const recordClip = async () => {
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) {
-      Alert.alert('Camera needed', 'Allow camera access to record proof clips.');
-      return;
-    }
-    try {
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ['videos'],
-        videoMaxDuration: 30,
-        videoQuality: ImagePicker.UIImagePickerControllerQualityType.High,
-      });
-      const asset = result.assets?.[0];
-      if (!result.canceled && asset) attachAsset(asset);
-    } catch {
-      Alert.alert('Camera unavailable', 'Recording needs a device camera — pick a clip from your library instead.');
-    }
+  const uploadProof = async () => {
+    const proof = await pickProofFromLibrary();
+    if (proof) store.setMedia(proof);
   };
 
   const save = async () => {
@@ -355,19 +320,18 @@ export default function NewSessionScreen() {
         style={[styles.note, { backgroundColor: colors.surface2, borderColor: colors.surface2, color: colors.ink }]}
       />
       <View style={styles.mediaRow}>
-        <Button title={active?.localMedia ? 'Change proof' : 'Photo or clip'} icon="photo" variant="secondary" size="sm" onPress={pickPhoto} disabled={!active} />
-        {Platform.OS !== 'web' ? (
-          <Button title="Record up to 30s" icon="video" variant="secondary" size="sm" onPress={recordClip} disabled={!active} />
-        ) : null}
+        <Button
+          title={Platform.OS === 'web' ? 'Take photo' : 'Take photo or clip'}
+          icon="camera"
+          variant="secondary"
+          size="sm"
+          onPress={() => router.push('/session/capture')}
+          disabled={!active}
+        />
+        <Button title="Upload" icon="photo" variant="secondary" size="sm" onPress={uploadProof} disabled={!active} />
         {active?.localMedia ? (
           <View style={styles.mediaPreviewWrap}>
-            {active.localMedia.kind === 'image' ? (
-              <Image source={{ uri: active.localMedia.uri }} style={styles.mediaPreview} />
-            ) : (
-              <View style={[styles.mediaPreview, styles.videoPreview, { backgroundColor: colors.surface2 }]}>
-                <Icon name="play" size={18} color={colors.ink} />
-              </View>
-            )}
+            <ProofThumb key={active.localMedia.uri} media={active.localMedia} />
             <Pressable onPress={() => store.setMedia(null)} accessibilityLabel="Remove proof" style={styles.mediaRemove}>
               <Icon name="close" size={12} color="#fff" />
             </Pressable>
@@ -376,6 +340,36 @@ export default function NewSessionScreen() {
       </View>
 
     </Screen>
+  );
+}
+
+function ProofThumb({ media }: { media: Proof }) {
+  const { colors } = useTheme();
+  const [frame, setFrame] = useState<string | null>(null);
+  useEffect(() => {
+    if (media.kind !== 'video' || Platform.OS === 'web') return;
+    let live = true;
+    VideoThumbnails.getThumbnailAsync(media.uri, { time: 0 }).then(
+      (thumb) => live && setFrame(thumb.uri),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [media.kind, media.uri]);
+
+  if (media.kind === 'image') {
+    return <Image source={{ uri: media.uri }} style={styles.mediaPreview} accessibilityLabel="Proof photo" />;
+  }
+  return (
+    <View
+      style={[styles.mediaPreview, styles.videoPreview, { backgroundColor: colors.surface2 }]}
+      accessibilityLabel="Proof clip"
+    >
+      {frame ? <Image source={{ uri: frame }} style={StyleSheet.absoluteFill} /> : null}
+      <Icon name="play" size={frame ? 14 : 18} color={frame ? '#fff' : colors.ink} />
+      {media.durationMs ? <Text style={styles.mediaDuration}>{formatClock(media.durationMs / 1000)}</Text> : null}
+    </View>
   );
 }
 
@@ -403,7 +397,20 @@ const styles = StyleSheet.create({
   mediaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 12 },
   mediaPreviewWrap: { position: 'relative' },
   mediaPreview: { width: 56, height: 56, borderRadius: 10 },
-  videoPreview: { alignItems: 'center', justifyContent: 'center' },
+  videoPreview: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  mediaDuration: {
+    position: 'absolute',
+    right: 3,
+    bottom: 3,
+    paddingHorizontal: 4,
+    borderRadius: 4,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    color: '#fff',
+    fontFamily: fonts.bodyBold,
+    fontSize: 9.5,
+    fontVariant: ['tabular-nums'],
+  },
   mediaRemove: {
     position: 'absolute',
     top: -6,
