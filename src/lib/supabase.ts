@@ -57,6 +57,25 @@ const ExpoSecureStoreAdapter = {
 export const openedFromRecoveryLink =
   Platform.OS === 'web' && !isServer && /[#&?]type=recovery(&|$)/.test(window.location.href);
 
+/**
+ * Why an auth email link failed (expired, already used), if this page load came
+ * from one. Supabase appends `error_code` / `error_description` to the redirect
+ * URL; read it up front because the router drops the hash on its first redirect.
+ */
+export const authLinkError: string | null = (() => {
+  if (Platform.OS !== 'web' || isServer) return null;
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const query = new URLSearchParams(window.location.search);
+  const code = params.get('error_code') ?? query.get('error_code');
+  const description = params.get('error_description') ?? query.get('error_description');
+  if (!code && !description) return null;
+  window.history.replaceState(null, '', window.location.pathname);
+  if (code === 'otp_expired') {
+    return 'That email link has expired or was already used. Sign in, or ask for a new link below.';
+  }
+  return description ?? 'That email link didn’t work. Sign in, or ask for a new link below.';
+})();
+
 function makeClient(): SupabaseClient {
   if (!isSupabaseConfigured) {
     // Dev mode without a backend: a client pointed at a dead URL. Screens that

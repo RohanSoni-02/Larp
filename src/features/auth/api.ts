@@ -1,29 +1,83 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { isAuthError, type EmailOtpType } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 
 import { env, siteLink } from '@/src/lib/env';
 import { supabase } from '@/src/lib/supabase';
 
 /**
- * Step 1 of magic link: email a 6-digit code. Supabase's default email template
- * sends a sign-in link rather than the code, so the link needs a real redirect
- * too, or it falls back to the project's Site URL.
+ * Where sign-up confirmation and sign-in links land. The welcome page picks up
+ * the session from the URL and the root layout routes on to onboarding or home.
+ * Supabase only honours URLs on the project's redirect allow-list (see
+ * `scripts/configure-supabase-auth.mjs`); anything else falls back to its Site URL.
  */
+const AUTH_LANDING = '/welcome';
+
+/** Codes in auth emails are 6 digits by default; projects can raise it to 10. */
+export function isEmailCode(code: string): boolean {
+  return /^\d{6,10}$/.test(code.trim());
+}
+
+/** Turns Supabase auth errors into copy a person can act on. */
+export function authErrorMessage(error: unknown, fallback: string): string {
+  if (!isAuthError(error)) return error instanceof Error ? error.message : fallback;
+  switch (error.code) {
+    case 'invalid_credentials':
+      return 'That email and password don’t match. Check them, or reset your password.';
+    case 'email_not_confirmed':
+      return 'Confirm your email first. Open the link we sent you, or resend it below.';
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'Too many emails in a short time. Wait a few minutes, then try again.';
+    case 'otp_expired':
+      return 'That code has expired or was already used. Ask for a new one.';
+    case 'email_address_invalid':
+      return 'That email address can’t receive mail. Check it and try again.';
+    case 'email_address_not_authorized':
+      return 'We couldn’t send email to that address right now. Please try again later.';
+    case 'weak_password':
+      return 'Choose a stronger password: at least 8 characters, mixing letters and numbers.';
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'An account with this email already exists. Sign in instead.';
+    default:
+      return error.message || fallback;
+  }
+}
+
+export function isEmailNotConfirmed(error: unknown): boolean {
+  return isAuthError(error) && error.code === 'email_not_confirmed';
+}
+
+/** Step 1 of passwordless sign-in: email a sign-in link plus a one-time code. */
 export async function sendEmailCode(email: string): Promise<void> {
   const { error } = await supabase.auth.signInWithOtp({
     email: email.trim().toLowerCase(),
-    options: { shouldCreateUser: true, emailRedirectTo: siteLink('/') },
+    options: { shouldCreateUser: true, emailRedirectTo: siteLink(AUTH_LANDING) },
   });
   if (error) throw error;
 }
 
-/** Step 2 of magic link: verify the 6-digit code from the email. */
-export async function verifyEmailCode(email: string, code: string): Promise<void> {
+/**
+ * Verify a one-time code from an auth email. `email` covers sign-in codes,
+ * `signup` confirms a new account and `recovery` starts a password reset.
+ */
+export async function verifyEmailCode(email: string, code: string, type: EmailOtpType = 'email'): Promise<void> {
   const { error } = await supabase.auth.verifyOtp({
     email: email.trim().toLowerCase(),
     token: code.trim(),
-    type: 'email',
+    type,
+  });
+  if (error) throw error;
+}
+
+/** Send the sign-up confirmation email again (the first one expired or never arrived). */
+export async function resendConfirmation(email: string): Promise<void> {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email.trim().toLowerCase(),
+    options: { emailRedirectTo: siteLink(AUTH_LANDING) },
   });
   if (error) throw error;
 }
@@ -48,7 +102,7 @@ export async function signUpWithPassword(
   const { data, error } = await supabase.auth.signUp({
     email: email.trim().toLowerCase(),
     password,
-    options: { emailRedirectTo: siteLink('/') },
+    options: { emailRedirectTo: siteLink(AUTH_LANDING) },
   });
   if (error) throw error;
   // With confirmations on, Supabase answers an already-registered address with
@@ -144,5 +198,6 @@ export async function signOut(): Promise<void> {
 export async function deleteAccount(): Promise<void> {
   const { error } = await supabase.rpc('delete_account');
   if (error) throw error;
-  await supabase.auth.signOut();
+  // Server-side sessions went with the user; a global sign-out would 403.
+  await supabase.auth.signOut({ scope: 'local' });
 }

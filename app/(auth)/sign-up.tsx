@@ -8,7 +8,13 @@ import { Field } from '@/src/components/Field';
 import { NavBar } from '@/src/components/Header';
 import { Icon } from '@/src/components/Icon';
 import { Screen } from '@/src/components/Screen';
-import { signUpWithPassword } from '@/src/features/auth/api';
+import {
+  authErrorMessage,
+  isEmailCode,
+  resendConfirmation,
+  signUpWithPassword,
+  verifyEmailCode,
+} from '@/src/features/auth/api';
 import { fonts, typography, useTheme } from '@/src/theme';
 
 const MIN_PASSWORD = 8;
@@ -18,8 +24,10 @@ export default function SignUpScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState<'create' | 'verify' | 'resend' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [checkInbox, setCheckInbox] = useState(false);
 
   const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
@@ -27,19 +35,50 @@ export default function SignUpScreen() {
   const mismatch = confirm.length > 0 && confirm !== password;
   const canSubmit = emailValid && passwordValid && confirm === password;
 
-  async function submit() {
-    setBusy(true);
+  async function run(key: NonNullable<typeof busy>, fn: () => Promise<void>, fallback: string) {
+    setBusy(key);
     setError(null);
+    setNotice(null);
     try {
-      const { needsConfirmation } = await signUpWithPassword(email, password);
-      // Signed in: the root layout redirects to onboarding on the session change.
-      if (needsConfirmation) setCheckInbox(true);
+      await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not create your account. Please try again.');
+      setError(authErrorMessage(e, fallback));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
+
+  const submit = () =>
+    run(
+      'create',
+      async () => {
+        const { needsConfirmation } = await signUpWithPassword(email, password);
+        // Signed in: the root layout redirects to onboarding on the session change.
+        if (needsConfirmation) setCheckInbox(true);
+      },
+      'Could not create your account. Please try again.',
+    );
+
+  // A confirmed code signs the user in; the root layout then opens onboarding.
+  const verify = () => run('verify', () => verifyEmailCode(email, code, 'signup'), 'That code didn’t work.');
+
+  const resend = () =>
+    run(
+      'resend',
+      async () => {
+        await resendConfirmation(email);
+        setCode('');
+        setNotice(`We sent a new email to ${email.trim()}.`);
+      },
+      'Could not resend the email. Please try again.',
+    );
+
+  const errorBox = error ? (
+    <View style={[styles.error, { backgroundColor: colors.surface2 }]} accessibilityRole="alert">
+      <Icon name="info" size={16} color={colors.bad} />
+      <Text style={[styles.errorText, { color: colors.bad }]}>{error}</Text>
+    </View>
+  ) : null;
 
   return (
     <Screen
@@ -53,14 +92,62 @@ export default function SignUpScreen() {
         </Text>
         <Text style={[styles.subtitle, { color: colors.muted }]}>
           {checkInbox
-            ? `We sent a confirmation link to ${email.trim()}. Open it, then sign in.`
+            ? `We sent a confirmation email to ${email.trim()}. Open the link in it, or type the code from it here.`
             : 'Everyone starts out larping. Make it official.'}
         </Text>
       </Appear>
 
       <Appear delay={70} style={styles.form}>
         {checkInbox ? (
-          <Button title="Go to sign in" onPress={() => router.replace('/sign-in')} />
+          <>
+            <Field
+              label="Code from the email"
+              value={code}
+              onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
+              placeholder="123456"
+              keyboardType="number-pad"
+              autoComplete="one-time-code"
+              maxLength={10}
+              autoFocus
+              style={styles.codeInput}
+              onSubmitEditing={() => isEmailCode(code) && void verify()}
+            />
+            {errorBox}
+            {notice ? (
+              <View style={[styles.error, { backgroundColor: colors.surface2 }]} accessibilityRole="alert">
+                <Icon name="check-circle" size={16} color={colors.good} />
+                <Text style={[styles.errorText, { color: colors.ink }]}>{notice}</Text>
+              </View>
+            ) : null}
+            <Button
+              title="Confirm email"
+              loading={busy === 'verify'}
+              disabled={!isEmailCode(code)}
+              onPress={() => void verify()}
+              style={styles.submit}
+            />
+            <Button
+              title="Resend email"
+              icon="mail"
+              variant="ghost"
+              loading={busy === 'resend'}
+              onPress={() => void resend()}
+              style={styles.submit}
+            />
+            <Pressable
+              onPress={() => {
+                setCheckInbox(false);
+                setCode('');
+                setError(null);
+                setNotice(null);
+              }}
+              hitSlop={10}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.link, pressed && { opacity: 0.55 }]}
+            >
+              <Text style={[styles.linkText, { color: colors.accentStrong }]}>Use a different email</Text>
+            </Pressable>
+          </>
         ) : (
           <>
             <Field
@@ -92,16 +179,11 @@ export default function SignUpScreen() {
               onSubmitEditing={() => canSubmit && void submit()}
             />
 
-            {error ? (
-              <View style={[styles.error, { backgroundColor: colors.surface2 }]} accessibilityRole="alert">
-                <Icon name="info" size={16} color={colors.bad} />
-                <Text style={[styles.errorText, { color: colors.bad }]}>{error}</Text>
-              </View>
-            ) : null}
+            {errorBox}
 
             <Button
               title="Create account"
-              loading={busy}
+              loading={busy === 'create'}
               disabled={!canSubmit}
               onPress={() => void submit()}
               style={styles.submit}
@@ -129,6 +211,7 @@ const styles = StyleSheet.create({
   subtitle: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, letterSpacing: -0.15, marginTop: 8 },
   form: { marginTop: 28 },
   submit: { marginTop: 6 },
+  codeInput: { fontFamily: fonts.num, fontSize: 26, letterSpacing: 6 },
   error: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, padding: 12, marginBottom: 12 },
   errorText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 19 },
   link: { alignSelf: 'center', marginTop: 18 },

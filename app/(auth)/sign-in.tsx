@@ -10,7 +10,11 @@ import { Icon } from '@/src/components/Icon';
 import { Screen } from '@/src/components/Screen';
 import { Seg } from '@/src/components/Seg';
 import {
+  authErrorMessage,
   isAppleSignInAvailable,
+  isEmailCode,
+  isEmailNotConfirmed,
+  resendConfirmation,
   sendEmailCode,
   signInWithApple,
   signInWithGoogle,
@@ -18,6 +22,7 @@ import {
   verifyEmailCode,
 } from '@/src/features/auth/api';
 import { env } from '@/src/lib/env';
+import { authLinkError } from '@/src/lib/supabase';
 import { fonts, typography, useTheme } from '@/src/theme';
 
 export default function SignInScreen() {
@@ -28,7 +33,9 @@ export default function SignInScreen() {
   const [mode, setMode] = useState<'password' | 'code'>('password');
   const [emailSent, setEmailSent] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(authLinkError);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const [appleAvailable, setAppleAvailable] = useState(false);
 
   useEffect(() => {
@@ -38,14 +45,23 @@ export default function SignInScreen() {
   async function run(key: string, fn: () => Promise<void>) {
     setBusy(key);
     setError(null);
+    setNotice(null);
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Sign-in failed. Please try again.');
+      setUnconfirmed(isEmailNotConfirmed(e));
+      setError(authErrorMessage(e, 'Sign-in failed. Please try again.'));
     } finally {
       setBusy(null);
     }
   }
+
+  const resend = () =>
+    run('resend', async () => {
+      await resendConfirmation(email);
+      setUnconfirmed(false);
+      setNotice(`We sent a new confirmation link to ${email.trim()}. Open it, then sign in here.`);
+    });
 
   const hasSocial = appleAvailable || Boolean(env.googleWebClientId);
   const emailValid = email.includes('@');
@@ -156,24 +172,38 @@ export default function SignInScreen() {
         ) : emailSent ? (
           <>
             <Field
-              label="6-digit code"
-              hint={`Sent to ${email}. It can take a minute to arrive.`}
+              label="Code from the email"
+              hint={`Sent to ${email.trim()}. Open the sign-in link in it, or type the code here. It can take a minute to arrive.`}
               value={code}
-              onChangeText={setCode}
+              onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
               placeholder="123456"
               keyboardType="number-pad"
               autoComplete="one-time-code"
-              maxLength={6}
+              maxLength={10}
               autoFocus
               style={styles.codeInput}
             />
             <Button
               title="Verify code"
               loading={busy === 'verify'}
-              disabled={code.trim().length !== 6}
+              disabled={!isEmailCode(code)}
               onPress={() => run('verify', () => verifyEmailCode(email, code))}
               style={styles.submit}
             />
+            <Pressable
+              onPress={() =>
+                run('send', async () => {
+                  await sendEmailCode(email);
+                  setCode('');
+                  setNotice(`We sent a new email to ${email.trim()}.`);
+                })
+              }
+              hitSlop={10}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.link, pressed && { opacity: 0.55 }]}
+            >
+              <Text style={[styles.linkText, { color: colors.accentStrong }]}>Send a new email</Text>
+            </Pressable>
             <Pressable
               onPress={() => {
                 setEmailSent(false);
@@ -201,7 +231,9 @@ export default function SignInScreen() {
               }
               style={styles.submit}
             />
-            <Text style={[styles.note, { color: colors.subtle }]}>No password needed. We’ll email you a 6-digit code.</Text>
+            <Text style={[styles.note, { color: colors.subtle }]}>
+              No password needed. We’ll email you a sign-in link and a one-time code.
+            </Text>
           </>
         )}
 
@@ -209,6 +241,22 @@ export default function SignInScreen() {
           <View style={[styles.error, { backgroundColor: colors.surface2 }]} accessibilityRole="alert">
             <Icon name="info" size={16} color={colors.bad} />
             <Text style={[styles.errorText, { color: colors.bad }]}>{error}</Text>
+          </View>
+        ) : null}
+        {unconfirmed && emailValid ? (
+          <Button
+            title="Resend confirmation email"
+            icon="mail"
+            variant="outline"
+            loading={busy === 'resend'}
+            onPress={resend}
+            style={styles.submit}
+          />
+        ) : null}
+        {notice ? (
+          <View style={[styles.error, { backgroundColor: colors.surface2 }]} accessibilityRole="alert">
+            <Icon name="check-circle" size={16} color={colors.good} />
+            <Text style={[styles.errorText, { color: colors.ink }]}>{notice}</Text>
           </View>
         ) : null}
 

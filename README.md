@@ -116,10 +116,23 @@ stay off the leaderboards.
 
 ## Auth providers
 
-- **Email code** works out of the box (locally via Inbucket).
-- **Magic links in production** need a real SMTP provider — Supabase's built-in one is
-  dev-rate-limited. Free option: [Resend](https://resend.com) (100 emails/day), configured in
-  Supabase Dashboard → Auth → SMTP.
+- **Email code** works out of the box (locally via Mailpit at http://127.0.0.1:54324).
+  Local sign-up requires email confirmation, same as production.
+- **Email links in production** are built from the hosted project's Site URL, and the app's
+  redirect is only honoured if it's on the allow-list. Both live in the Supabase platform,
+  not in migrations. Run this once (and again after editing `supabase/templates/`):
+
+  ```bash
+  SUPABASE_ACCESS_TOKEN=sbp_... SUPABASE_PROJECT_REF=<ref> node scripts/configure-supabase-auth.mjs --dry-run
+  ```
+
+  Drop `--dry-run` to apply. It sets the Site URL to `https://larpr-app.vercel.app`,
+  allow-lists the site, Vercel previews and `larpr://`, and installs the email templates
+  (a link plus a one-time code, so a link opened on another device still works).
+- **Real users need custom SMTP.** Supabase's built-in mailer only delivers to your team's
+  addresses, a few emails an hour. Free option: [Resend](https://resend.com) (100 emails/day);
+  pass `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` and `SMTP_SENDER_EMAIL` to the script above, or
+  set it in Supabase Dashboard → Auth → SMTP.
 - **Apple**: works on iOS dev builds; enable "Sign In with Apple" in the Supabase dashboard
   and the Apple Developer portal.
 - **Google**: set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and add the native client IDs in the

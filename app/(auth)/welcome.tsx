@@ -10,6 +10,7 @@ import { Icon, type AppIconName } from '@/src/components/Icon';
 import { Scrim } from '@/src/components/Scrim';
 import { Screen } from '@/src/components/Screen';
 import { Wordmark } from '@/src/components/Wordmark';
+import { authLinkError } from '@/src/lib/supabase';
 import { fonts, useTheme } from '@/src/theme';
 import { springs } from '@/src/theme/motion';
 
@@ -138,6 +139,12 @@ export default function WelcomeScreen() {
       ) : null}
 
       <Appear delay={280} style={styles.cta}>
+        {authLinkError ? (
+          <View style={[styles.linkError, { backgroundColor: colors.surface2 }]} accessibilityRole="alert">
+            <Icon name="info" size={16} color={colors.bad} />
+            <Text style={[styles.linkErrorText, { color: colors.bad }]}>{authLinkError}</Text>
+          </View>
+        ) : null}
         <Button title="Start larping" size="lg" onPress={() => router.push('/sign-up')} />
         <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
         <Text style={[styles.fine, { color: colors.subtle }]}>
@@ -181,5 +188,7 @@ const styles = StyleSheet.create({
   pillarTitle: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: -0.2 },
   pillarBody: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, marginTop: 1 },
   cta: { marginTop: 28, gap: 12, paddingBottom: 4 },
+  linkError: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, padding: 12 },
+  linkErrorText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 19 },
   fine: { fontFamily: fonts.body, fontSize: 12.5, textAlign: 'center' },
 });
