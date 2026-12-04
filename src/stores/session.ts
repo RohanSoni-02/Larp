@@ -24,6 +24,9 @@ export type ActiveSession = {
   landed: boolean;
   visibility: 'public' | 'followers' | 'private';
   plan?: SessionPlan | null;
+  /** An Arena standard this session is an attempt at, and the rung reached (index into its ladder). */
+  standardId?: string | null;
+  standardRung?: number | null;
 };
 
 type SessionState = {
@@ -34,11 +37,14 @@ type SessionState = {
     label?: string;
     roomId?: string | null;
     plan?: SessionPlan | null;
+    standardId?: string | null;
   }) => void;
   toggle: () => void;
   addTenMinutes: () => void;
   setSkill: (skillId: string) => void;
   setNode: (nodeId: string | null) => void;
+  setStandard: (standardId: string | null) => void;
+  setStandardRung: (rung: number | null) => void;
   setNote: (note: string) => void;
   setMedia: (media: ActiveSession['localMedia']) => void;
   setLanded: (landed: boolean) => void;
@@ -70,7 +76,7 @@ export const useSessionStore = create<SessionState>()(
       };
       return {
         active: null,
-        begin: ({ skillId, nodeId = null, label = '', roomId = null, plan = null }) => {
+        begin: ({ skillId, nodeId = null, label = '', roomId = null, plan = null, standardId = null }) => {
           const active: ActiveSession = {
             clientUuid: globalThis.crypto.randomUUID(),
             skillId,
@@ -84,6 +90,8 @@ export const useSessionStore = create<SessionState>()(
             landed: false,
             visibility: 'public',
             plan,
+            standardId,
+            standardRung: null,
           };
           set({ active });
           syncAlerts(active);
@@ -97,8 +105,11 @@ export const useSessionStore = create<SessionState>()(
             true,
           ),
         addTenMinutes: () => update((a) => ({ ...a, accumulatedSec: a.accumulatedSec + 600 }), true),
-        setSkill: (skillId) => update((a) => ({ ...a, skillId, nodeId: null, landed: false })),
+        setSkill: (skillId) =>
+          update((a) => ({ ...a, skillId, nodeId: null, landed: false, standardId: null, standardRung: null })),
         setNode: (nodeId) => update((a) => ({ ...a, nodeId, landed: false })),
+        setStandard: (standardId) => update((a) => ({ ...a, standardId, standardRung: null })),
+        setStandardRung: (standardRung) => update((a) => ({ ...a, standardRung })),
         setNote: (note) => update((a) => ({ ...a, note })),
         setMedia: (localMedia) => update((a) => ({ ...a, localMedia })),
         setLanded: (landed) => update((a) => ({ ...a, landed })),

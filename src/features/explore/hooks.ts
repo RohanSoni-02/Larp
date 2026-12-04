@@ -81,6 +81,46 @@ export function useSetRsvp() {
   });
 }
 
+/** Every Arena creation refreshes the Arena lists once it settles. */
+function useArenaMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>, alsoInvalidate: string[][] = []) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['explore'] });
+      for (const queryKey of alsoInvalidate) void qc.invalidateQueries({ queryKey });
+    },
+  });
+}
+
+export function useOpenRoom() {
+  return useArenaMutation(api.openRoom);
+}
+
+export function useEndRoom() {
+  return useArenaMutation(api.endRoom);
+}
+
+export function useCreateGuild() {
+  return useArenaMutation(api.createGuild, [['guild-members']]);
+}
+
+export function useScheduleMeetup() {
+  return useArenaMutation(api.scheduleMeetup);
+}
+
+export function useCreateQuest() {
+  return useArenaMutation(api.createQuest);
+}
+
+export function useCreateStandard() {
+  return useArenaMutation(api.createStandard);
+}
+
+export function useLogStandardAttempt() {
+  return useArenaMutation(api.logStandardAttempt);
+}
+
 export function useLeaderboard(params: {
   skillId?: string | null;
   guildId?: string | null;

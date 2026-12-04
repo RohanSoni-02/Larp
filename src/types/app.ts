@@ -180,6 +180,7 @@ export type CoopRoom = {
   skillId: string;
   title: string;
   startedAt: string;
+  hostId: string | null;
   members: { id: string; name: string; color: string }[];
 };
 
@@ -187,6 +188,9 @@ export type GuildCard = {
   id: string;
   name: string;
   skillId: string | null;
+  founderId: string | null;
+  city: string | null;
+  description: string | null;
   place: string | null;
   eventId: string | null;
   eventTitle: string | null;

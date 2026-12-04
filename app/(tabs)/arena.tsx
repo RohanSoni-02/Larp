@@ -1,6 +1,7 @@
+import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { LeaderboardCard } from '@/components/ui/leaderboard-card';
@@ -11,6 +12,7 @@ import { Card } from '@/src/components/Card';
 import { EmptyState } from '@/src/components/EmptyState';
 import { TopBar } from '@/src/components/Header';
 import { Icon, type AppIconName } from '@/src/components/Icon';
+import { IconButton } from '@/src/components/IconButton';
 import { LiveDot } from '@/src/components/LiveDot';
 import { PressableScale } from '@/src/components/PressableScale';
 import { ProgressBar } from '@/src/components/ProgressBar';
@@ -21,6 +23,7 @@ import { Sheet } from '@/src/components/Sheet';
 import { TierPill } from '@/src/components/TierPill';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import {
+  useEndRoom,
   useGuilds,
   useLeaderboard,
   useQuests,
@@ -137,16 +140,32 @@ function ViewIntro({ text, right }: { text: string; right?: ReactNode }) {
   );
 }
 
+function endsLabel(endsOn: string): string {
+  const end = parseISO(endsOn);
+  const days = differenceInCalendarDays(end, new Date());
+  if (days <= 0) return 'Ends today';
+  if (days === 1) return 'Ends tomorrow';
+  return `Ends ${end.toLocaleDateString(undefined, days < 7 ? { weekday: 'long' } : { month: 'short', day: 'numeric' })}`;
+}
+
 /* ─── Live rooms ─── */
 
-function RoomRailCard({ room, skillName }: { room: CoopRoom; skillName: string }) {
+/** Members come from recent sessions in the skill, so they may already include me. */
+function useRoomPresence(room: CoopRoom, meId: string | undefined) {
+  const joinedRooms = useUiStore((s) => s.joinedRooms);
+  const isHost = Boolean(meId) && room.hostId === meId;
+  const joined = isHost || Boolean(joinedRooms[room.id]);
+  const addMe = joined && !room.members.some((m) => m.id === meId);
+  return { isHost, joined, addMe, count: room.members.length + (addMe ? 1 : 0) };
+}
+
+function RoomRailCard({ room, skillName, meId }: { room: CoopRoom; skillName: string; meId: string | undefined }) {
   const { colors } = useTheme();
-  const { joinedRooms, joinRoom } = useUiStore();
-  const joined = Boolean(joinedRooms[room.id]);
+  const joinRoom = useUiStore((s) => s.joinRoom);
+  const { joined, count } = useRoomPresence(room, meId);
   const now = useNow();
   const elapsed = Math.max(0, (now - new Date(room.startedAt).getTime()) / 1000);
   const bg = colors.night;
-  const count = room.members.length + (joined ? 1 : 0);
   return (
     <View style={[styles.railCard, { backgroundColor: bg }]}>
       <View style={styles.rowBetween}>
@@ -183,14 +202,27 @@ function RoomRailCard({ room, skillName }: { room: CoopRoom; skillName: string }
   );
 }
 
-function RoomCard({ room, skillName }: { room: CoopRoom; skillName: string }) {
+function RoomCard({ room, skillName, meId }: { room: CoopRoom; skillName: string; meId: string | undefined }) {
   const { colors } = useTheme();
-  const { joinedRooms, joinRoom } = useUiStore();
-  const joined = Boolean(joinedRooms[room.id]);
+  const joinRoom = useUiStore((s) => s.joinRoom);
+  const { isHost, joined, addMe, count } = useRoomPresence(room, meId);
+  const end = useEndRoom();
   const now = useNow();
   const elapsed = Math.max(0, (now - new Date(room.startedAt).getTime()) / 1000);
-  const count = room.members.length + (joined ? 1 : 0);
-  const people = joined ? [...room.members, { id: 'me', name: 'You', color: colors.ink }] : room.members;
+  const people = addMe ? [...room.members, { id: 'me', name: 'You', color: colors.ink }] : room.members;
+
+  const confirmEnd = () =>
+    Alert.alert('End this room?', 'It disappears from the Arena for everyone.', [
+      { text: 'Keep it open', style: 'cancel' },
+      {
+        text: 'End room',
+        style: 'destructive',
+        onPress: () =>
+          end.mutate(room.id, {
+            onError: (e) => Alert.alert('Could not end the room', e instanceof Error ? e.message : 'Try again.'),
+          }),
+      },
+    ]);
 
   return (
     <Card>
@@ -220,6 +252,15 @@ function RoomCard({ room, skillName }: { room: CoopRoom; skillName: string }) {
           <Button title="Join quietly" variant="secondary" size="sm" onPress={() => joinRoom(room.id)} />
         )}
       </View>
+      {isHost ? (
+        <View style={[styles.guildLinks, { borderTopColor: colors.line }]}>
+          <Text style={[styles.meta, { color: colors.muted, flex: 1 }]}>You’re hosting</Text>
+          <Pressable onPress={confirmEnd} disabled={end.isPending} hitSlop={6} style={styles.inline} accessibilityRole="button">
+            <Icon name="close" size={15} color={colors.bad} />
+            <Text style={[styles.guildLink, { color: colors.bad }]}>End room</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -234,7 +275,7 @@ function QuestCard({ quest, skillColor, skillName }: { quest: Quest; skillColor:
     <Card>
       <View style={styles.rowBetween}>
         <SkillTag name={quest.skillId ? skillName : 'Any skill'} color={quest.skillId ? skillColor : colors.subtle} />
-        <Text style={[styles.meta, { color: colors.muted }]}>Ends Sunday</Text>
+        <Text style={[styles.meta, { color: colors.muted }]}>{endsLabel(quest.endsOn)}</Text>
       </View>
       <Text style={[styles.cardTitle, { color: colors.ink }]}>{quest.title}</Text>
       <Text style={[styles.cardDesc, { color: colors.muted }]}>{quest.description}</Text>
@@ -332,7 +373,7 @@ function StandardCard({ standard, skillName, skillColor }: { standard: Standard;
         onPress={() =>
           router.push({
             pathname: '/session/new',
-            params: { skillId: standard.skillId, label: `Standard: ${standard.title}` },
+            params: { skillId: standard.skillId, standardId: standard.id, label: `Standard: ${standard.title}` },
           })
         }
       />
@@ -362,12 +403,13 @@ function StandardRow({ standard, skillName, onOpen }: { standard: Standard; skil
 
 /* ─── Guilds ─── */
 
-function GuildCardRow({ guild }: { guild: GuildCard }) {
+function GuildCardRow({ guild, meId }: { guild: GuildCard; meId: string | undefined }) {
   const { colors } = useTheme();
   const rsvp = useSetRsvp();
   const { data: myGuilds } = useMyGuildIds();
   const setMember = useSetGuildMember();
   const member = Boolean(myGuilds?.includes(guild.id));
+  const isFounder = Boolean(meId) && guild.founderId === meId;
   const date = guild.startsAt ? new Date(guild.startsAt) : null;
   return (
     <Card>
@@ -390,9 +432,20 @@ function GuildCardRow({ guild }: { guild: GuildCard }) {
           ) : null}
         </View>
       </View>
+      {guild.description ? (
+        <Text style={[styles.cardDesc, { color: colors.muted, marginTop: 12 }]} numberOfLines={3}>
+          {guild.description}
+        </Text>
+      ) : null}
       <View style={[styles.rowBetween, { marginTop: 14 }]}>
         <Text style={[styles.small, { color: colors.ink }]}>
-          <Text style={{ fontFamily: fonts.bodyBold }}>{guild.goingCount}</Text> going
+          {guild.eventId ? (
+            <>
+              <Text style={{ fontFamily: fonts.bodyBold }}>{guild.goingCount}</Text> going
+            </>
+          ) : (
+            (guild.city ?? '')
+          )}
         </Text>
         {guild.eventId ? (
           <Button
@@ -405,16 +458,30 @@ function GuildCardRow({ guild }: { guild: GuildCard }) {
         ) : null}
       </View>
       <View style={[styles.guildLinks, { borderTopColor: colors.line }]}>
-        <Pressable
-          onPress={() => setMember.mutate({ guildId: guild.id, join: !member })}
-          hitSlop={6}
-          style={styles.inline}
-          accessibilityRole="button"
-          accessibilityLabel={member ? `Leave ${guild.name}` : `Join ${guild.name}`}
-        >
-          <Icon name={member ? 'check-circle' : 'person-add'} filled={member} size={16} color={member ? colors.muted : colors.ink} />
-          <Text style={[styles.guildLink, { color: member ? colors.muted : colors.ink }]}>{member ? 'Member · Leave' : 'Join guild'}</Text>
-        </Pressable>
+        {isFounder ? (
+          <Pressable
+            onPress={() =>
+              router.push({ pathname: '/create/meetup', params: { guildId: guild.id, name: guild.name, place: guild.place ?? '' } })
+            }
+            hitSlop={6}
+            style={styles.inline}
+            accessibilityRole="button"
+          >
+            <Icon name="calendar" size={16} color={colors.ink} />
+            <Text style={[styles.guildLink, { color: colors.ink }]}>Plan a meetup</Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => setMember.mutate({ guildId: guild.id, join: !member })}
+            hitSlop={6}
+            style={styles.inline}
+            accessibilityRole="button"
+            accessibilityLabel={member ? `Leave ${guild.name}` : `Join ${guild.name}`}
+          >
+            <Icon name={member ? 'check-circle' : 'person-add'} filled={member} size={16} color={member ? colors.muted : colors.ink} />
+            <Text style={[styles.guildLink, { color: member ? colors.muted : colors.ink }]}>{member ? 'Member · Leave' : 'Join guild'}</Text>
+          </Pressable>
+        )}
         <Pressable
           onPress={() => router.push({ pathname: '/leaderboard', params: { guildId: guild.id, title: guild.name, color: colors.good } })}
           hitSlop={6}
@@ -551,6 +618,12 @@ export default function ArenaScreen() {
     visibleRooms.length === 0 && visibleQuests.length === 0 && visibleGuilds.length === 0 && visibleStandards.length === 0 && leaderboard.length === 0;
 
   const openUser = (uid: string) => router.push({ pathname: '/user/[id]', params: { id: uid } });
+  const createParams = skillFilter ? { skillId: skillFilter } : {};
+  const create = (pathname: '/create' | '/create/room' | '/create/guild' | '/create/quest' | '/create/standard') =>
+    router.push({ pathname, params: createParams });
+  const newButton = (pathname: Parameters<typeof create>[0], label: string) => (
+    <Button title="New" icon="plus" variant="secondary" size="sm" onPress={() => create(pathname)} accessibilityLabel={label} />
+  );
 
   const filterButton = (
     <PressableScale
@@ -586,7 +659,15 @@ export default function ArenaScreen() {
       edges={['top']}
       header={
         <>
-          <TopBar title="Arena" right={<View style={{ marginRight: 8 }}>{filterButton}</View>} />
+          <TopBar
+            title="Arena"
+            right={
+              <View style={[styles.inline, { marginRight: 8 }]}>
+                {filterButton}
+                <IconButton name="plus" variant="tonal" size={18} onPress={() => create('/create')} accessibilityLabel="Start something" />
+              </View>
+            }
+          />
           <Seg variant="tabs" scrollable options={VIEWS} value={view} onChange={setView} />
         </>
       }
@@ -594,7 +675,12 @@ export default function ArenaScreen() {
       <ScrollView key={view} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {view === 'overview' ? (
           overviewEmpty ? (
-            <EmptyState icon="arena" title="Nothing here yet" body="Quests, rooms and meetups for this skill will show up here." />
+            <EmptyState
+              icon="arena"
+              title="Nothing here yet"
+              body="Everything in the Arena is made by members. Open a room, start a guild or set a challenge, and it shows up here for everyone."
+              action={<Button title="Start something" icon="plus" variant="accent" size="sm" onPress={() => create('/create')} />}
+            />
           ) : (
             <>
               {me ? (
@@ -653,7 +739,7 @@ export default function ArenaScreen() {
                     contentContainerStyle={styles.railContent}
                   >
                     {visibleRooms.map((r) => (
-                      <RoomRailCard key={r.id} room={r} skillName={skillName(r.skillId)} />
+                      <RoomRailCard key={r.id} room={r} skillName={skillName(r.skillId)} meId={meId} />
                     ))}
                   </ScrollView>
                 </View>
@@ -706,7 +792,10 @@ export default function ArenaScreen() {
 
         {view === 'quests' ? (
           <>
-            <ViewIntro text="Weekly challenges, done your way." />
+            <ViewIntro
+              text="Weekly challenges, done your way."
+              right={visibleQuests.length > 0 ? newButton('/create/quest', 'Set a quest') : undefined}
+            />
             {visibleQuests.length > 0 ? (
               <View style={styles.list}>
                 {visibleQuests.map((q) => (
@@ -714,7 +803,13 @@ export default function ArenaScreen() {
                 ))}
               </View>
             ) : (
-              <EmptyState compact icon="flag" title="No quests this week" body="Check back on Monday for new challenges." />
+              <EmptyState
+                compact
+                icon="flag"
+                title="No quests running"
+                body="Set a one-week challenge and anyone can join it."
+                action={<Button title="Set a quest" icon="plus" variant="accent" size="sm" onPress={() => create('/create/quest')} />}
+              />
             )}
           </>
         ) : null}
@@ -745,7 +840,10 @@ export default function ArenaScreen() {
 
         {view === 'standards' ? (
           <>
-            <ViewIntro text="Fixed bars to measure yourself against." />
+            <ViewIntro
+              text="Fixed bars to measure yourself against."
+              right={visibleStandards.length > 0 ? newButton('/create/standard', 'Set a standard') : undefined}
+            />
             {visibleStandards.length > 0 ? (
               <View style={styles.list}>
                 {visibleStandards.map((s) => (
@@ -753,37 +851,61 @@ export default function ArenaScreen() {
                 ))}
               </View>
             ) : (
-              <EmptyState compact icon="medal" title="No standards yet" body="Standards for this skill are on the way." />
+              <EmptyState
+                compact
+                icon="medal"
+                title="No standards yet"
+                body="Set a bar with a few rungs, and people can log how far up they got."
+                action={<Button title="Set a standard" icon="plus" variant="accent" size="sm" onPress={() => create('/create/standard')} />}
+              />
             )}
           </>
         ) : null}
 
         {view === 'rooms' ? (
           <>
-            <ViewIntro text="Quiet body-doubling. Cameras on the work, mics off." />
+            <ViewIntro
+              text="Quiet body-doubling. Cameras on the work, mics off."
+              right={visibleRooms.length > 0 ? newButton('/create/room', 'Open a room') : undefined}
+            />
             {visibleRooms.length > 0 ? (
               <View style={styles.list}>
                 {visibleRooms.map((r) => (
-                  <RoomCard key={r.id} room={r} skillName={skillName(r.skillId)} />
+                  <RoomCard key={r.id} room={r} skillName={skillName(r.skillId)} meId={meId} />
                 ))}
               </View>
             ) : (
-              <EmptyState compact icon="video" title="No rooms open" body="Rooms appear here while people are practising live." />
+              <EmptyState
+                compact
+                icon="video"
+                title="No rooms open"
+                body="Open one and practise live. Others can drop in and work alongside you."
+                action={<Button title="Open a room" icon="plus" variant="accent" size="sm" onPress={() => create('/create/room')} />}
+              />
             )}
           </>
         ) : null}
 
         {view === 'guilds' ? (
           <>
-            <ViewIntro text="Meet up and practise together." />
+            <ViewIntro
+              text="Meet up and practise together."
+              right={visibleGuilds.length > 0 ? newButton('/create/guild', 'Start a guild') : undefined}
+            />
             {visibleGuilds.length > 0 ? (
               <View style={styles.list}>
                 {visibleGuilds.map((g) => (
-                  <GuildCardRow key={g.id} guild={g} />
+                  <GuildCardRow key={g.id} guild={g} meId={meId} />
                 ))}
               </View>
             ) : (
-              <EmptyState compact icon="location" title="No guilds nearby" body="There are no guilds for this skill near you yet." />
+              <EmptyState
+                compact
+                icon="location"
+                title="No guilds yet"
+                body="Start one for your city and plan the first meetup. People nearby can join and RSVP."
+                action={<Button title="Start a guild" icon="plus" variant="accent" size="sm" onPress={() => create('/create/guild')} />}
+              />
             )}
           </>
         ) : null}

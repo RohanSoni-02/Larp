@@ -106,7 +106,11 @@ stay off the leaderboards.
   licensed photography, overwrite the files with the same names and redeploy.
 - **Production data:** production holds only the guides and real accounts. `supabase/seed.sql`
   (the 28 demo users, rooms, guilds and events) is for local development only and must never
-  be run against production. Arena shows empty states for rooms and guilds until real ones exist.
+  be run against production. Members fill the Arena themselves: the "+" in the Arena (and each
+  empty tab) opens a room, starts a guild and plans its meetups, or sets a weekly quest or a
+  standard. Migration `0016` routes every one through a validating RPC (approved skills only,
+  length and daily limits) and revokes direct inserts; standard attempts are logged from the
+  session screen against the session just saved.
 - **Retiring guides:** `delete from auth.users where email like 'guide-%@guides.larpr.invalid'`
   removes the accounts and their posts.
 

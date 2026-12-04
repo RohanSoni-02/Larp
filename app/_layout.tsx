@@ -100,6 +100,12 @@ function RootNavigator() {
         <Stack.Screen name="post/[id]" options={{ presentation: 'card' }} />
         <Stack.Screen name="session/focus" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="session/template" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="create/index" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="create/room" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="create/guild" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="create/meetup" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="create/quest" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="create/standard" options={{ presentation: 'modal' }} />
         <Stack.Screen name="leaderboard" options={{ presentation: 'card' }} />
         <Stack.Screen name="mentorship/index" options={{ presentation: 'card' }} />
         <Stack.Screen name="mentorship/ask" options={{ presentation: 'modal' }} />

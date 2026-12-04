@@ -1,5 +1,9 @@
+import { dayKey } from '@/src/lib/format';
 import { supabase } from '@/src/lib/supabase';
 import type { CoopRoom, GuildCard, PostMedia, Quest, SkillCategory, Standard } from '@/src/types/app';
+
+/** Rooms nobody ended stop showing as live after this long (sessions max out at 12 h too). */
+export const ROOM_MAX_HOURS = 12;
 
  
 
@@ -105,6 +109,7 @@ export async function getQuests(meId: string): Promise<Quest[]> {
   const { data, error } = await supabase
     .from('quests')
     .select('id, skill_id, title, description, goal_days, ends_on, quest_participants ( user_id, progress_days )')
+    .gte('ends_on', dayKey(new Date()))
     .order('ends_on', { ascending: true });
   if (error) throw error;
   return (data ?? []).map((row: any) => {
@@ -145,7 +150,8 @@ export async function getStandards(): Promise<Standard[]> {
     const ladder: string[] = row.result_ladder ?? [];
     const bestByTier = new Map<number, any>();
     for (const a of row.standard_attempts ?? []) {
-      if (!bestByTier.has(a.tier_at_attempt)) bestByTier.set(a.tier_at_attempt, a);
+      const best = bestByTier.get(a.tier_at_attempt);
+      if (!best || (a.result_index ?? -1) > (best.result_index ?? -1)) bestByTier.set(a.tier_at_attempt, a);
     }
     return {
       id: row.id,
@@ -169,8 +175,9 @@ export async function getStandards(): Promise<Standard[]> {
 export async function getRooms(): Promise<CoopRoom[]> {
   const { data, error } = await supabase
     .from('coop_rooms')
-    .select('id, skill_id, title, started_at')
+    .select('id, skill_id, title, started_at, created_by')
     .is('ended_at', null)
+    .gte('started_at', new Date(Date.now() - ROOM_MAX_HOURS * 60 * 60 * 1000).toISOString())
     .order('started_at', { ascending: false });
   if (error) throw error;
   const rooms = data ?? [];
@@ -201,6 +208,7 @@ export async function getRooms(): Promise<CoopRoom[]> {
       skillId: room.skill_id,
       title: room.title,
       startedAt: room.started_at,
+      hostId: room.created_by ?? null,
       members: [...seen.values()].slice(0, 6),
     };
   });
@@ -209,7 +217,9 @@ export async function getRooms(): Promise<CoopRoom[]> {
 export async function getGuilds(meId: string): Promise<GuildCard[]> {
   const { data, error } = await supabase
     .from('guilds')
-    .select('id, name, skill_id, place, events ( id, title, starts_at, rsvps ( user_id, status ) )')
+    .select(
+      'id, name, skill_id, city, place, description, created_by, events ( id, title, place, starts_at, rsvps ( user_id, status ) )',
+    )
     .order('name');
   if (error) throw error;
   const now = new Date().toISOString();
@@ -222,6 +232,9 @@ export async function getGuilds(meId: string): Promise<GuildCard[]> {
       id: g.id,
       name: g.name,
       skillId: g.skill_id,
+      founderId: g.created_by ?? null,
+      city: g.city ?? null,
+      description: g.description ?? null,
       place: upcoming?.place ?? g.place,
       eventId: upcoming?.id ?? null,
       eventTitle: upcoming?.title ?? null,
@@ -240,6 +253,95 @@ export async function setRsvp(meId: string, eventId: string, going: boolean): Pr
     const { error } = await supabase.from('rsvps').delete().match({ event_id: eventId, user_id: meId });
     if (error) throw error;
   }
+}
+
+/* ─── Community-made Arena content (each goes through a validating RPC) ─── */
+
+/** Opens a live room; the host's previous room closes. */
+export async function openRoom(input: { skillId: string; title: string }): Promise<string> {
+  const { data, error } = await supabase.rpc('open_room', { p_skill_id: input.skillId, p_title: input.title });
+  if (error) throw error;
+  return data;
+}
+
+export async function endRoom(roomId: string): Promise<void> {
+  const { error } = await supabase.from('coop_rooms').update({ ended_at: new Date().toISOString() }).eq('id', roomId);
+  if (error) throw error;
+}
+
+/** Starts a guild with the caller as founder and first member. */
+export async function createGuild(input: {
+  name: string;
+  skillId: string;
+  city: string;
+  place: string;
+  description: string;
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('create_guild', {
+    p_name: input.name,
+    p_skill_id: input.skillId,
+    p_city: input.city,
+    p_place: input.place,
+    p_description: input.description,
+  });
+  if (error) throw error;
+  return data;
+}
+
+/** Founders only. Blank place/title fall back to the guild's own. */
+export async function scheduleMeetup(input: { guildId: string; startsAt: Date; place?: string; title?: string }): Promise<string> {
+  const { data, error } = await supabase.rpc('schedule_meetup', {
+    p_guild_id: input.guildId,
+    p_starts_at: input.startsAt.toISOString(),
+    p_place: input.place,
+    p_title: input.title,
+  });
+  if (error) throw error;
+  return data;
+}
+
+/** A one-week quest from today; null skill = any skill counts. */
+export async function createQuest(input: {
+  skillId: string | null;
+  title: string;
+  description: string;
+  goalDays: number;
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('create_quest', {
+    p_skill_id: input.skillId ?? undefined,
+    p_title: input.title,
+    p_description: input.description,
+    p_goal_days: input.goalDays,
+  });
+  if (error) throw error;
+  return data;
+}
+
+/** Rungs run easiest first; blank ones are dropped server-side. */
+export async function createStandard(input: {
+  skillId: string;
+  title: string;
+  description: string;
+  ladder: string[];
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('create_standard', {
+    p_skill_id: input.skillId,
+    p_title: input.title,
+    p_description: input.description,
+    p_ladder: input.ladder,
+  });
+  if (error) throw error;
+  return data;
+}
+
+/** Records the rung reached on a standard, backed by one of my saved sessions. Safe to repeat. */
+export async function logStandardAttempt(input: { standardId: string; sessionId: string; rung: number }): Promise<void> {
+  const { error } = await supabase.rpc('log_standard_attempt', {
+    p_standard_id: input.standardId,
+    p_session_id: input.sessionId,
+    p_result_index: input.rung,
+  });
+  if (error) throw error;
 }
 
 export type LeaderboardEntry = {

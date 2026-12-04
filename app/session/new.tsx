@@ -12,6 +12,7 @@ import { Icon } from '@/src/components/Icon';
 import { Screen } from '@/src/components/Screen';
 import { ProgressBar } from '@/src/components/ProgressBar';
 import { useSession } from '@/src/features/auth/SessionProvider';
+import { useLogStandardAttempt, useStandards } from '@/src/features/explore/hooks';
 import { saveActiveSession } from '@/src/features/session/api';
 import { blockAt, planMinutes, PRESET_PLANS, type SessionPlan } from '@/src/features/templates/blocks';
 import { useMyTemplates } from '@/src/features/templates/hooks';
@@ -25,7 +26,7 @@ const MAX_CLIP_MS = 30_000;
 
 export default function NewSessionScreen() {
   const { colors } = useTheme();
-  const params = useLocalSearchParams<{ skillId?: string; nodeId?: string; label?: string; roomId?: string }>();
+  const params = useLocalSearchParams<{ skillId?: string; nodeId?: string; label?: string; roomId?: string; standardId?: string }>();
   const { session } = useSession();
   const meId = session?.user?.id;
 
@@ -53,7 +54,10 @@ export default function NewSessionScreen() {
         nodeId: params.nodeId ?? null,
         label: params.label ?? '',
         roomId: params.roomId ?? null,
+        standardId: params.standardId ?? null,
       });
+    } else if (active && params.standardId && params.skillId === active.skillId && !active.standardId) {
+      store.setStandard(params.standardId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -72,6 +76,11 @@ export default function NewSessionScreen() {
   const running = Boolean(active?.runningSince);
   const elapsed = elapsedSec(active);
   const skill = skills.find((s) => s.id === skillId);
+
+  const { data: standards } = useStandards();
+  const standard = active?.standardId ? standards?.find((s) => s.id === active.standardId) ?? null : null;
+  const standardRung = active?.standardRung ?? null;
+  const logAttempt = useLogStandardAttempt();
 
   const { data: savedTemplates } = useMyTemplates();
   const [pendingPlan, setPendingPlan] = useState<SessionPlan | null>(null);
@@ -132,11 +141,20 @@ export default function NewSessionScreen() {
     setSaving(true);
     try {
       const result = await saveActiveSession(meId, active);
+      let attemptError: string | null = null;
+      if (active.standardId && active.standardRung != null) {
+        try {
+          await logAttempt.mutateAsync({ standardId: active.standardId, sessionId: result.session_id, rung: active.standardRung });
+        } catch (e) {
+          attemptError = e instanceof Error ? e.message : 'Something went wrong.';
+        }
+      }
       store.discard();
       router.replace({
         pathname: '/session/celebration',
         params: { result: JSON.stringify({ ...result, skillName: skill?.name ?? '' }) },
       });
+      if (attemptError) Alert.alert('Session saved, attempt not posted', attemptError);
     } catch (e) {
       Alert.alert('Could not save', e instanceof Error ? e.message : 'Something went wrong.');
       setSaving(false);
@@ -306,6 +324,22 @@ export default function NewSessionScreen() {
               </View>
             </Pressable>
           ) : null}
+        </>
+      ) : null}
+
+      {/* Standard attempt */}
+      {standard ? (
+        <>
+          <Text style={[styles.sectionLabel, { color: colors.muted }]}>Which rung did you reach?</Text>
+          <Text style={[styles.label, { color: colors.muted }]}>
+            {standard.title}. It goes on the standard’s board when you save.
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips} contentContainerStyle={{ gap: 8 }}>
+            <Chip label="Didn’t reach one" selected={standardRung === null} onPress={() => store.setStandardRung(null)} />
+            {standard.ladder.map((rung, i) => (
+              <Chip key={`${i}-${rung}`} label={`${i + 1}. ${rung}`} selected={standardRung === i} onPress={() => store.setStandardRung(i)} />
+            ))}
+          </ScrollView>
         </>
       ) : null}
 

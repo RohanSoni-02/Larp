@@ -1606,6 +1606,7 @@ export type Database = {
       standards: {
         Row: {
           created_at: string;
+          created_by: string | null;
           description: string;
           id: string;
           result_ladder: NonNullable<Json>;
@@ -1615,6 +1616,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          created_by?: string | null;
           description: string;
           id?: string;
           result_ladder?: NonNullable<Json>;
@@ -1623,6 +1625,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          created_by?: string | null;
           description?: string;
           id?: string;
           result_ladder?: NonNullable<Json>;
@@ -1630,6 +1633,13 @@ export type Database = {
           title?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "standards_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "standards_skill_id_fkey";
             columns: ["skill_id"];
@@ -1898,8 +1908,27 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      assert_community_skill: { Args: { p_skill_id: string }; Returns: undefined };
       can_read_media_object: { Args: { p_key: string }; Returns: boolean };
       cast_vouch: { Args: { p_skill_id: string; p_vouchee_id: string }; Returns: undefined };
+      create_guild: {
+        Args: {
+          p_city?: string;
+          p_description?: string;
+          p_name: string;
+          p_place?: string;
+          p_skill_id: string;
+        };
+        Returns: string;
+      };
+      create_quest: {
+        Args: { p_description: string; p_goal_days: number; p_skill_id?: string; p_title: string };
+        Returns: string;
+      };
+      create_standard: {
+        Args: { p_description: string; p_ladder: string[]; p_skill_id: string; p_title: string };
+        Returns: string;
+      };
       delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       dev_trigger_larp_check: { Args: { p_region?: string }; Returns: string };
       fire_due_larp_checks: { Args: Record<PropertyKey, never>; Returns: number };
@@ -1973,9 +2002,14 @@ export type Database = {
           user_id: string;
         }[];
       };
+      log_standard_attempt: {
+        Args: { p_result_index: number; p_session_id: string; p_standard_id: string };
+        Returns: undefined;
+      };
       mark_conversation_read: { Args: { p_conversation_id: string }; Returns: undefined };
       mark_node_in_progress: { Args: { p_node_id: string }; Returns: undefined };
       mark_notifications_read: { Args: Record<PropertyKey, never>; Returns: undefined };
+      open_room: { Args: { p_skill_id: string; p_title: string }; Returns: string };
       plan_larp_checks: { Args: { p_user_id?: string }; Returns: number };
       refresh_profile_caches: { Args: { p_user_id: string }; Returns: undefined };
       refresh_user_skill_tier: { Args: { p_skill_id: string; p_user_id: string }; Returns: number };
@@ -2002,6 +2036,10 @@ export type Database = {
           p_visibility?: Database["public"]["Enums"]["visibility_level"];
         };
         Returns: Json;
+      };
+      schedule_meetup: {
+        Args: { p_guild_id: string; p_place?: string; p_starts_at: string; p_title?: string };
+        Returns: string;
       };
       send_expo_push: {
         Args: { p_body: string; p_data?: Json; p_title: string; p_user_id: string };
