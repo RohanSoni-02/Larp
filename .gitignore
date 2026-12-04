@@ -50,6 +50,27 @@ supabase/.env
 /ios
 /android
 
+# brag skill renders
+brag-output*/
+
+# audio files — only code is tracked
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.aac
+*.flac
+*.aiff
+*.aif
+*.opus
+
+# markdown docs and generated audio-cue metadata — only code is tracked
+# (root README.md is already tracked, so it stays tracked)
+*.md
+!/README.md
+*.music-cues.json
+sfx-analysis.json
+
 # Vercel
 .vercel/
 .vercel
