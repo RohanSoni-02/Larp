@@ -67,7 +67,7 @@ export default function ForgotPasswordScreen() {
         </Text>
         <Text style={[styles.subtitle, { color: colors.muted }]}>
           {sent
-            ? `If ${email.trim()} has a larpr account, we sent it an email. Open the link in it, or type the code from it here. It can take a minute to arrive.`
+            ? `If ${email.trim()} has a larpr account, we sent it an email. Tap the link in it to choose a new password. It can take a minute to arrive.`
             : 'Enter the email you signed up with and we’ll send you a link to choose a new one.'}
         </Text>
       </Appear>
@@ -76,7 +76,7 @@ export default function ForgotPasswordScreen() {
         {sent ? (
           <>
             <Field
-              label="Code from the email"
+              label="Code (if your email has one)"
               value={code}
               onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
               placeholder="123456"

@@ -128,7 +128,9 @@ stay off the leaderboards.
 
   Drop `--dry-run` to apply. It sets the Site URL to `https://larpr-app.vercel.app`,
   allow-lists the site, Vercel previews and `larpr://`, and installs the email templates
-  (a link plus a one-time code, so a link opened on another device still works).
+  (a link plus a one-time code). On the free plan Supabase won't accept custom templates;
+  its default emails carry only the link, which is all the app needs, and the code field is
+  optional.
 - **Real users need custom SMTP.** Supabase's built-in mailer only delivers to your team's
   addresses, a few emails an hour. Free option: [Resend](https://resend.com) (100 emails/day);
   pass `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` and `SMTP_SENDER_EMAIL` to the script above, or

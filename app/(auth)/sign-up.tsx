@@ -92,7 +92,7 @@ export default function SignUpScreen() {
         </Text>
         <Text style={[styles.subtitle, { color: colors.muted }]}>
           {checkInbox
-            ? `We sent a confirmation email to ${email.trim()}. Open the link in it, or type the code from it here.`
+            ? `We sent a confirmation email to ${email.trim()}. Tap the link in it to confirm your account and you’ll be signed in. It can take a minute to arrive.`
             : 'Everyone starts out larping. Make it official.'}
         </Text>
       </Appear>
@@ -101,7 +101,7 @@ export default function SignUpScreen() {
         {checkInbox ? (
           <>
             <Field
-              label="Code from the email"
+              label="Code (if your email has one)"
               value={code}
               onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
               placeholder="123456"

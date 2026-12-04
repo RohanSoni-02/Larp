@@ -114,7 +114,7 @@ export default function SignInScreen() {
           <Seg
             options={[
               { value: 'password', label: 'Password' },
-              { value: 'code', label: 'Email code' },
+              { value: 'code', label: 'Email link' },
             ]}
             value={mode}
             onChange={setMode}
@@ -172,8 +172,8 @@ export default function SignInScreen() {
         ) : emailSent ? (
           <>
             <Field
-              label="Code from the email"
-              hint={`Sent to ${email.trim()}. Open the sign-in link in it, or type the code here. It can take a minute to arrive.`}
+              label="Code (if your email has one)"
+              hint={`Sent to ${email.trim()}. Tap the sign-in link in it. It can take a minute to arrive.`}
               value={code}
               onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
               placeholder="123456"
@@ -219,7 +219,7 @@ export default function SignInScreen() {
         ) : (
           <>
             <Button
-              title="Email me a code"
+              title="Email me a link"
               icon="mail"
               loading={busy === 'send'}
               disabled={!emailValid}
@@ -232,7 +232,7 @@ export default function SignInScreen() {
               style={styles.submit}
             />
             <Text style={[styles.note, { color: colors.subtle }]}>
-              No password needed. We’ll email you a sign-in link and a one-time code.
+              No password needed. We’ll email you a sign-in link.
             </Text>
           </>
         )}
