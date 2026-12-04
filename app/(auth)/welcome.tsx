@@ -1,10 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { Appear } from '@/src/components/Appear';
-import { Art } from '@/src/components/Art';
 import { Button } from '@/src/components/Button';
 import { Icon, type AppIconName } from '@/src/components/Icon';
 import { Scrim } from '@/src/components/Scrim';
@@ -33,14 +32,15 @@ const FAN = [
 function ProofCard({
   index,
   color,
-  seed,
+  photo,
   skill,
   alignEnd = false,
   children,
 }: {
   index: number;
+  /** Shows behind the photo while it loads. */
   color: string;
-  seed: string;
+  photo: ImageSourcePropType;
   skill: string;
   /** Content hugs the right edge (the card whose left half is covered). */
   alignEnd?: boolean;
@@ -68,8 +68,8 @@ function ProofCard({
   return (
     <Animated.View style={[styles.card, elevation.float, { borderColor: colors.bg, backgroundColor: color }, animatedStyle]}>
       <View style={styles.cardClip}>
-        <Art seed={seed} color={color} quality={0.8} aspectRatio={CARD_W / CARD_H} style={StyleSheet.absoluteFill} />
-        <Scrim extent={0.7} opacity={0.55} />
+        <Image source={photo} resizeMode="cover" style={styles.cardPhoto} />
+        <Scrim extent={0.7} opacity={0.62} />
         <View style={[styles.cardSkill, alignEnd && styles.cardSkillEnd]}>
           <Text style={styles.cardSkillText}>{skill}</Text>
         </View>
@@ -92,18 +92,18 @@ export default function WelcomeScreen() {
 
       <View style={styles.hero} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <View style={styles.stack}>
-          <ProofCard index={0} color="#C2703D" seed="welcome-pottery" skill="Pottery">
+          <ProofCard index={0} color="#C2703D" photo={require('@/assets/covers/pottery-1.jpg')} skill="Pottery">
             <Text style={styles.cardNum}>80</Text>
             <Text style={styles.cardUnit}>min today</Text>
           </ProofCard>
-          <ProofCard index={1} color="#1F9D74" seed="welcome-climb" skill="Bouldering" alignEnd>
+          <ProofCard index={1} color="#1F9D74" photo={require('@/assets/covers/calisthenics-1.jpg')} skill="Calisthenics" alignEnd>
             <View style={styles.cardRow}>
               <Icon name="check-circle" filled size={15} color="#FFFFFF" />
               <Text style={styles.cardLanded}>Landed</Text>
             </View>
-            <Text style={styles.cardUnit}>Heel hooks</Text>
+            <Text style={styles.cardUnit}>Muscle-up</Text>
           </ProofCard>
-          <ProofCard index={2} color={colors.primary} seed="welcome-piano" skill="Piano">
+          <ProofCard index={2} color={colors.primary} photo={require('@/assets/covers/piano-1.jpg')} skill="Piano">
             <View style={styles.cardRow}>
               <Icon name="flame" filled size={22} color="#FFB347" />
               <Text style={styles.cardNum}>12</Text>
@@ -161,6 +161,7 @@ const styles = StyleSheet.create({
   stack: { width: CARD_W, height: CARD_H },
   card: { position: 'absolute', width: CARD_W, height: CARD_H, borderRadius: 24, borderWidth: 3 },
   cardClip: { flex: 1, borderRadius: 21, overflow: 'hidden' },
+  cardPhoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   cardSkill: {
     position: 'absolute',
     top: 10,
