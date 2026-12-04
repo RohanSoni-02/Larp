@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
@@ -10,6 +10,7 @@ import { FormIntro, FormLabel, SkillPicker, useDefaultSkillId } from '@/src/feat
 import { ROOM_MAX_HOURS } from '@/src/features/explore/api';
 import { useOpenRoom } from '@/src/features/explore/hooks';
 import { useSkills } from '@/src/features/skills/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { useUiStore } from '@/src/stores/ui';
 
 export default function OpenRoomScreen() {
@@ -31,7 +32,7 @@ export default function OpenRoomScreen() {
       {
         onSuccess: (roomId) => {
           joinRoom(roomId);
-          router.back();
+          goBack();
         },
         onError: (e) => Alert.alert('Could not open the room', e instanceof Error ? e.message : 'Try again.'),
       },
@@ -41,7 +42,7 @@ export default function OpenRoomScreen() {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button title="Open room" icon="video" size="lg" onPress={submit} disabled={!valid || open.isPending} loading={open.isPending} />
       }

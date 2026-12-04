@@ -501,3 +501,6 @@ cross join lateral (
   select id from public.sessions where user_id = maya.id and skill_id = s.id order by started_at desc limit 1
 ) sess
 where maya.handle = 'maya.lifts' and aisha.handle = 'aisha.lever' and s.name = 'Calisthenics';
+
+-- Dev menu "Trigger Larp Check" (production revokes this).
+grant execute on function public.dev_trigger_larp_check(text) to authenticated;

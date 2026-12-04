@@ -1,5 +1,5 @@
 import { addDays } from 'date-fns';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { Screen } from '@/src/components/Screen';
 import { Stepper } from '@/src/components/Stepper';
 import { FormIntro, FormLabel, SkillPicker, useDefaultSkillId } from '@/src/features/explore/CreateForm';
 import { useCreateQuest } from '@/src/features/explore/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 
 export default function SetQuestScreen() {
@@ -33,7 +34,7 @@ export default function SetQuestScreen() {
     create.mutate(
       { skillId, title: title.trim(), description: description.trim(), goalDays },
       {
-        onSuccess: () => router.back(),
+        onSuccess: () => goBack(),
         onError: (e) => Alert.alert('Could not start the quest', e instanceof Error ? e.message : 'Try again.'),
       },
     );
@@ -41,7 +42,7 @@ export default function SetQuestScreen() {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button title="Start quest" icon="flag" size="lg" onPress={submit} disabled={!valid || create.isPending} loading={create.isPending} />
       }

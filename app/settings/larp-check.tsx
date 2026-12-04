@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 
@@ -13,6 +12,7 @@ import { Stepper } from '@/src/components/Stepper';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import type { LarpCheckPrefs } from '@/src/features/larpcheck/api';
 import { useLarpCheckPrefs, useSaveLarpCheckPrefs } from '@/src/features/larpcheck/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { registerForPush } from '@/src/lib/push';
 import { fonts, useTheme } from '@/src/theme';
 
@@ -46,7 +46,7 @@ export default function LarpCheckSettingsScreen() {
   return (
     <>
       {isLoading || !prefs ? (
-        <Screen header={<NavBar onClose={() => router.back()} />}>
+        <Screen header={<NavBar onClose={() => goBack()} />}>
           <View style={{ gap: 14, paddingTop: 8 }} accessibilityLabel="Loading schedule">
             <Skeleton width="75%" height={32} radius={10} />
             <Skeleton height={64} radius={18} />
@@ -109,7 +109,7 @@ function PrefsForm({ initial }: { initial: LarpCheckPrefs }) {
               : 'You’ll get one surprise ping inside your window.'
           : 'No surprise checks until you turn them back on.',
       );
-      router.back();
+      goBack();
     } catch (e) {
       Alert.alert('Could not save', e instanceof Error ? e.message : 'Try again.');
     }
@@ -129,7 +129,7 @@ function PrefsForm({ initial }: { initial: LarpCheckPrefs }) {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button
           title="Save schedule"

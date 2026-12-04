@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import SphereImageGrid from '@/components/ui/img-sphere';
 import { Button } from '@/src/components/Button';
@@ -15,6 +15,7 @@ import { Screen } from '@/src/components/Screen';
 import { Skeleton } from '@/src/components/Skeleton';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { inviteMessage } from '@/src/features/invite/api';
+import { shareText } from '@/src/lib/share';
 import { useMyProfile } from '@/src/features/profile/hooks';
 import { buildPortfolioSphereImages } from '@/src/features/skills/skillImages';
 import { useMyPortfolio, useSkillTree } from '@/src/features/trees/hooks';
@@ -241,12 +242,12 @@ export default function TreesScreen() {
                   size="sm"
                   style={styles.treeAction}
                   onPress={() =>
-                    void Share.share({
-                      message: inviteMessage(profile.display_name, profile.handle, {
+                    void shareText(
+                      inviteMessage(profile.display_name, profile.handle, {
                         name: tree.skill.name,
                         slug: tree.skill.slug,
                       }),
-                    })
+                    )
                   }
                 />
               ) : null}

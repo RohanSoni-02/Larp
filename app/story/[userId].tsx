@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,8 @@ import { SkillPhoto } from '@/src/components/SkillPhoto';
 import { TierPill } from '@/src/components/TierPill';
 import { officialMediaUrl, usePostMediaUrl } from '@/src/features/media/public';
 import { useStoryPosts } from '@/src/features/posts/hooks';
-import { formatDuration, formatTime } from '@/src/lib/format';
+import { dayKey, formatDuration, formatTime } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { useUiStore } from '@/src/stores/ui';
 import { fonts, useTheme } from '@/src/theme';
 import { tierName } from '@/src/types/app';
@@ -35,13 +36,14 @@ export default function StoryScreen() {
   function advance(dir: 1 | -1) {
     const next = index + dir;
     if (next < 0) return;
-    if (next >= items.length) router.back();
+    if (next >= items.length) goBack();
     else setIndex(next);
   }
 
   useEffect(() => {
     if (!item) return;
-    markStorySeen(`${item.kind}:${item.id}`);
+    // Same key the home screen's story ring reads.
+    if (index >= items.length - 1) markStorySeen(`${dayKey(new Date())}:${userId}`);
     progress.setValue(0);
     const anim = Animated.timing(progress, { toValue: 1, duration: STORY_MS, useNativeDriver: false });
     anim.start(({ finished }) => {
@@ -62,7 +64,7 @@ export default function StoryScreen() {
           name="close"
           variant="glass"
           size={18}
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           accessibilityLabel="Close story"
           style={[styles.close, { top: top + 8 }]}
         />
@@ -73,23 +75,22 @@ export default function StoryScreen() {
   return (
     <View style={[styles.root, { backgroundColor: '#000' }]}>
       {/* Media */}
-      <Pressable
-        style={StyleSheet.absoluteFill}
-        onPress={(e) => advance(e.nativeEvent.locationX < 120 ? -1 : 1)}
-        accessibilityLabel="Story. Tap the left edge to go back, anywhere else for the next one"
-      >
-        {mediaUrl ? (
-          <Image source={{ uri: mediaUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        ) : (
-          <SkillPhoto
-            skill={{ slug: item.skillSlug, name: item.skillName, category: item.skillCategory }}
-            seed={item.id}
-            style={StyleSheet.absoluteFill}
-          />
-        )}
-      </Pressable>
+      {mediaUrl ? (
+        <Image source={{ uri: mediaUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      ) : (
+        <SkillPhoto
+          skill={{ slug: item.skillSlug, name: item.skillName, category: item.skillCategory }}
+          seed={item.id}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       <Scrim edge="top" extent={0.24} opacity={0.5} />
       <Scrim edge="bottom" extent={0.42} opacity={0.72} />
+      {/* Separate tap zones: web press events carry no locationX. */}
+      <View style={[StyleSheet.absoluteFill, styles.tapZones]}>
+        <Pressable style={styles.tapBack} onPress={() => advance(-1)} accessibilityRole="button" accessibilityLabel="Previous story" />
+        <Pressable style={styles.tapNext} onPress={() => advance(1)} accessibilityRole="button" accessibilityLabel="Next story" />
+      </View>
 
       {/* Progress bars */}
       <View style={[styles.bars, { top: top + 4 }]}>
@@ -114,7 +115,7 @@ export default function StoryScreen() {
           <Text style={styles.time}>{formatTime(item.at)}</Text>
         </View>
         <TierPill tier={tierName(item.authorTier)} showDayOne={false} />
-        <IconButton name="close" variant="glass" size={18} onPress={() => router.back()} accessibilityLabel="Close story" />
+        <IconButton name="close" variant="glass" size={18} onPress={() => goBack()} accessibilityLabel="Close story" />
       </View>
 
       {/* Caption */}
@@ -148,6 +149,9 @@ export default function StoryScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  tapZones: { flexDirection: 'row' },
+  tapBack: { width: '30%' },
+  tapNext: { flex: 1 },
   close: { position: 'absolute', right: 12 },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
   bars: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', gap: 4 },

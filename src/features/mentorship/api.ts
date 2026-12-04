@@ -53,7 +53,8 @@ export async function requestFeedback(input: {
   const { data, error } = await supabase.rpc('request_feedback', {
     p_mentor_id: input.mentorId,
     p_skill_id: input.skillId,
-    p_session_id: input.sessionId ?? undefined,
+    // Must be sent even when empty: the SQL parameter has no default.
+    p_session_id: input.sessionId ?? null,
     p_message: input.message,
   });
   if (error) throw error;

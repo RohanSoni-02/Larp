@@ -15,6 +15,7 @@ import { useSignedUrl } from '@/src/features/media/api';
 import type { FeedbackThread } from '@/src/features/mentorship/api';
 import { useFeedbackThreads, useRespondFeedback } from '@/src/features/mentorship/hooks';
 import { formatRelativeTime } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 
 export default function MentorshipScreen() {
@@ -27,7 +28,7 @@ export default function MentorshipScreen() {
   const shown = all.filter((t) => t.direction === tab);
 
   return (
-    <Screen scroll header={<NavBar onBack={() => router.back()} />}>
+    <Screen scroll header={<NavBar onBack={() => goBack()} />}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>Mentorship</Text>
       </View>

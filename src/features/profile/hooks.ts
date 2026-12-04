@@ -117,8 +117,9 @@ export function useUpdateProfile() {
   return useMutation({
     mutationFn: ({ userId, input }: { userId: string; input: { display_name: string; bio: string } }) =>
       updateProfile(userId, input),
-    onSettled: (_d, _e, v) => {
-      void qc.invalidateQueries({ queryKey: ['profile', v.userId] });
+    // The name is embedded in feed posts, stories, comments and the inbox, not just the profile.
+    onSettled: () => {
+      void qc.invalidateQueries();
     },
   });
 }

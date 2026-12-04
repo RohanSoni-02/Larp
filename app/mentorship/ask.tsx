@@ -13,6 +13,7 @@ import { Screen } from '@/src/components/Screen';
 import { Skeleton } from '@/src/components/Skeleton';
 import { TierPill } from '@/src/components/TierPill';
 import { useMentors, useRequestFeedback } from '@/src/features/mentorship/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 import { tierName } from '@/src/types/app';
 
@@ -43,7 +44,7 @@ export default function AskMentorScreen() {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button
           title="Send request"

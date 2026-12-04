@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { isSupabaseConfigured } from '@/src/lib/env';
+import { alertError } from '@/src/lib/errors';
 
 import * as api from './api';
 
@@ -29,6 +30,7 @@ export function useSetGuildMember() {
   return useMutation({
     mutationFn: ({ guildId, join }: { guildId: string; join: boolean }) =>
       api.setGuildMember(session!.user.id, guildId, join),
+    onError: alertError('Could not update the guild'),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['guild-members'] });
       void qc.invalidateQueries({ queryKey: ['leaderboard'] });

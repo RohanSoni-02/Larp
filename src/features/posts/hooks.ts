@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { isSupabaseConfigured } from '@/src/lib/env';
+import { alertError } from '@/src/lib/errors';
 import type { FeedPost } from '@/src/types/app';
 
 import * as api from './api';
@@ -66,6 +67,7 @@ export function useToggleKudo() {
   return useMutation({
     mutationFn: ({ post, label, on }: { post: FeedPost; label: string; on: boolean }) =>
       api.toggleKudo(meId!, post, label, on),
+    onError: alertError('Kudos didn’t go through'),
     onSettled: invalidate,
   });
 }
@@ -75,6 +77,7 @@ export function useToggleSave() {
   const invalidate = useInvalidatePosts();
   return useMutation({
     mutationFn: ({ post, on }: { post: FeedPost; on: boolean }) => api.toggleSave(meId!, post, on),
+    onError: alertError('Could not save the post'),
     onSettled: invalidate,
   });
 }
@@ -85,6 +88,7 @@ export function useSetFollowing() {
   return useMutation({
     mutationFn: ({ userId, follow }: { userId: string; follow: boolean }) =>
       api.setFollowing(meId!, userId, follow),
+    onError: alertError('Could not update following'),
     onSettled: () => qc.invalidateQueries(),
   });
 }

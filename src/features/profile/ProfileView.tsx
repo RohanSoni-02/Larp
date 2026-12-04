@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Image, Pressable, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import SphereImageGrid from '@/components/ui/img-sphere';
 import { Art } from '@/src/components/Art';
@@ -27,6 +27,7 @@ import { buildPortfolioSphereImages } from '@/src/features/skills/skillImages';
 import { usePortfolio } from '@/src/features/trees/hooks';
 import { levelFromXp } from '@/src/gamification/levels';
 import { formatDuration } from '@/src/lib/format';
+import { shareText } from '@/src/lib/share';
 import { fonts, tierMetal, useTheme } from '@/src/theme';
 import { tierName, type FeedPost, type Profile, type Skill, type UserSkill } from '@/src/types/app';
 
@@ -155,9 +156,7 @@ function SkillLadder({
             icon="person-add"
             label="Invite a friend"
             onPress={() =>
-              void Share.share({
-                message: inviteMessage(profileName ?? 'A friend', profileHandle, { name: skill.name, slug: skill.slug }),
-              })
+              void shareText(inviteMessage(profileName ?? 'A friend', profileHandle, { name: skill.name, slug: skill.slug }))
             }
           />
         ) : null}
@@ -237,7 +236,7 @@ type ProfileViewProps = { userId: string; isMe: boolean };
 /** Renders edge to edge: callers should use an unpadded Screen. */
 export function ProfileView({ userId, isMe }: ProfileViewProps) {
   const { colors } = useTheme();
-  const { data: profile } = useMyProfile(userId);
+  const { data: profile, isLoading: profileLoading } = useMyProfile(userId);
   const { data: counts } = useFollowCounts(userId);
   const { data: stats } = useProfileStats(userId);
   const { data: portfolio } = usePortfolio(userId);
@@ -250,12 +249,24 @@ export function ProfileView({ userId, isMe }: ProfileViewProps) {
   const level = useMemo(() => levelFromXp(profile?.xp_total ?? 0), [profile?.xp_total]);
   const sphereImages = useMemo(() => buildPortfolioSphereImages(portfolio ?? []), [portfolio]);
 
-  if (!profile) return null;
+  if (!profile) {
+    return profileLoading ? null : (
+      <View style={{ paddingTop: 80 }}>
+        <EmptyState icon="people" title="This profile isn’t available" body="The account may have been deleted." />
+      </View>
+    );
+  }
   const p = profile as Profile;
   const isOfficial = p.is_official;
   // Past ten hours the minutes are noise, and they no longer fit the column.
   const totalMinutes = stats?.totalMinutes ?? 0;
-  const practised = totalMinutes >= 600 ? `${Math.round(totalMinutes / 60).toLocaleString()} h` : formatDuration(totalMinutes * 60);
+  // Compact so it fits a third of the card; adjustsFontSizeToFit doesn't shrink text on web.
+  const practised =
+    totalMinutes < 60
+      ? `${totalMinutes} m`
+      : totalMinutes < 600
+        ? `${(totalMinutes / 60).toFixed(1).replace(/\.0$/, '')} h`
+        : `${Math.round(totalMinutes / 60).toLocaleString()} h`;
 
   return (
     <View>

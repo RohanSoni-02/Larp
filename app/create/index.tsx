@@ -4,6 +4,7 @@ import { NavBar } from '@/src/components/Header';
 import { ListGroup, ListRow } from '@/src/components/ListRow';
 import { Screen } from '@/src/components/Screen';
 import { FormIntro } from '@/src/features/explore/CreateForm';
+import { goBack } from '@/src/lib/navigation';
 
 type CreateRoute = '/create/room' | '/create/guild' | '/create/quest' | '/create/standard';
 
@@ -13,7 +14,7 @@ export default function CreateMenuScreen() {
   const go = (pathname: CreateRoute) => router.replace({ pathname, params: skillId ? { skillId } : {} });
 
   return (
-    <Screen scroll header={<NavBar onClose={() => router.back()} />}>
+    <Screen scroll header={<NavBar onClose={() => goBack()} />}>
       <FormIntro
         title="Start something"
         body="Everything in the Arena is made by members. Whatever you start here shows up for everyone."

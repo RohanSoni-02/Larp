@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, View } from 'react-native';
 
@@ -16,6 +16,7 @@ import {
   WhenPicker,
 } from '@/src/features/explore/CreateForm';
 import { useCreateGuild, useScheduleMeetup } from '@/src/features/explore/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { useNow } from '@/src/lib/useNow';
 import { fonts, useTheme } from '@/src/theme';
 
@@ -64,13 +65,13 @@ export default function StartGuildScreen() {
         );
       }
     }
-    router.back();
+    goBack();
   };
 
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button
           title={withMeetup ? 'Start guild and meetup' : 'Start guild'}

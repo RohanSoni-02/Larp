@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { TopBar } from '@/src/components/Header';
 import { IconButton } from '@/src/components/IconButton';
@@ -10,6 +10,7 @@ import { Sheet } from '@/src/components/Sheet';
 import { deleteAccount, signOut } from '@/src/features/auth/api';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { inviteMessage } from '@/src/features/invite/api';
+import { shareText } from '@/src/lib/share';
 import { useSetShowOnLeaderboards } from '@/src/features/leaderboard/hooks';
 import { useTriggerLarpCheck } from '@/src/features/larpcheck/hooks';
 import { useFeedbackThreads } from '@/src/features/mentorship/hooks';
@@ -102,7 +103,7 @@ export default function ProfileScreen() {
               title="Invite a friend"
               subtitle="Share a link and they follow you on sign-up"
               onPress={() =>
-                profile && void Share.share({ message: inviteMessage(profile.display_name, profile.handle) })
+                profile && void shareText(inviteMessage(profile.display_name, profile.handle))
               }
             />
           </ListGroup>

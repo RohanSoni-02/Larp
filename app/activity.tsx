@@ -7,7 +7,9 @@ import { Screen } from '@/src/components/Screen';
 import { EmptyState } from '@/src/components/EmptyState';
 import { NavBar } from '@/src/components/Header';
 import { useActivity, useMarkActivityRead } from '@/src/features/activity/hooks';
-import { formatTime } from '@/src/lib/format';
+import { TIER_NAMES } from '@/src/gamification/constants';
+import { formatRelativeTime } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 import type { ActivityItem } from '@/src/types/app';
 
@@ -16,18 +18,21 @@ function copy(item: ActivityItem): string {
   switch (item.type) {
     case 'follow':
       return `${name} started following you`;
-    case 'kudo':
-      return `${name} gave you kudos: “${String(item.data.label ?? '')}”`;
+    case 'kudos':
+      return item.data.label ? `${name} gave you kudos: “${String(item.data.label)}”` : `${name} gave you kudos`;
     case 'comment':
-      return `${name} commented: “${String(item.data.body ?? '')}”`;
-    case 'tier_up':
-      return `You reached ${String(item.data.tier_name ?? 'a new tier')} in ${String(item.data.skill_name ?? 'a skill')}`;
-    case 'level_up':
-      return `Larper level ${String(item.data.level ?? '')} — keep going`;
+      return `${name} ${item.data.reply ? 'replied' : 'commented'}: “${String(item.data.body ?? '')}”`;
+    case 'tier_up': {
+      const tier = typeof item.data.tier === 'number' ? TIER_NAMES[item.data.tier] : undefined;
+      return `You reached ${tier ?? 'a new tier'} in ${String(item.data.skill_name ?? 'a skill')}`;
+    }
+    case 'vouch':
+      return `${name} vouched for your ${String(item.data.skill_name ?? 'skill')}`;
     case 'larp_check':
       return '⚡ Larp Check is live. Two minutes.';
     case 'system': {
       const skill = String(item.data.skill_name ?? 'a skill');
+      if (item.data.kind === 'level_up') return `Larper level ${String(item.data.level ?? '')}. Keep going`;
       if (item.data.kind === 'feedback_request') return `🎓 ${name} asked for your feedback on ${skill}`;
       if (item.data.kind === 'feedback_answered') return `🎓 ${name} answered your ${skill} question`;
       if (item.data.kind === 'feedback_declined') return `${name} can’t review your ${skill} session right now`;
@@ -49,7 +54,7 @@ export default function ActivityScreen() {
   }, [items?.length]);
 
   return (
-    <Screen scroll header={<NavBar onBack={() => router.back()} />}>
+    <Screen scroll header={<NavBar onBack={() => goBack()} />}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>Activity</Text>
       </View>
@@ -61,7 +66,11 @@ export default function ActivityScreen() {
             key={item.id}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.line }, pressed && { opacity: 0.6 }]}
             onPress={() => {
-              if (item.type === 'larp_check') router.push('/larp-check');
+              const sessionId = typeof item.data.session_id === 'string' ? item.data.session_id : null;
+              const larpCheckId = typeof item.data.larp_check_id === 'string' ? item.data.larp_check_id : null;
+              if (sessionId) router.push({ pathname: '/post/[id]', params: { id: sessionId, kind: 'session' } });
+              else if (larpCheckId) router.push({ pathname: '/post/[id]', params: { id: larpCheckId, kind: 'larp_check' } });
+              else if (item.type === 'larp_check') router.push('/larp-check');
               else if (item.type === 'system' && String(item.data.kind ?? '').startsWith('feedback_')) router.push('/mentorship');
               else if (item.actorId) router.push({ pathname: '/user/[id]', params: { id: item.actorId } });
             }}
@@ -69,7 +78,7 @@ export default function ActivityScreen() {
             <Avatar name={item.actorName ?? '⚡'} color={item.actorColor ?? '#5B3DF5'} size={38} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.text, { color: colors.ink }]}>{copy(item)}</Text>
-              <Text style={[styles.time, { color: colors.muted }]}>{formatTime(item.at)}</Text>
+              <Text style={[styles.time, { color: colors.muted }]}>{formatRelativeTime(item.at)}</Text>
             </View>
             {item.unread ? <View style={[styles.dot, { backgroundColor: colors.accent }]} accessibilityLabel="Unread" /> : null}
           </Pressable>

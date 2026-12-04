@@ -37,23 +37,25 @@ export async function getMyCheck(meId: string, windowId: string): Promise<{ id: 
 
 /**
  * Post a Larp Check: upload both photos, create the check, then link media.
+ * Uploads go first because the check allows one post per window and earns XP
+ * on insert, so a failed upload must not leave an empty check behind.
  * `is_late` and the +10 XP are computed server-side (trigger).
  */
 export async function postLarpCheck(
   meId: string,
   input: { windowId: string; skillId: string; workUri: string; selfieUri: string },
 ): Promise<void> {
+  const [workKey, selfieKey] = await Promise.all([
+    uploadToMediaBucket(meId, input.workUri, 'jpg'),
+    uploadToMediaBucket(meId, input.selfieUri, 'jpg'),
+  ]);
+
   const { data: check, error } = await supabase
     .from('larp_checks')
     .insert({ user_id: meId, window_id: input.windowId, skill_id: input.skillId })
     .select('id')
     .single();
   if (error) throw error;
-
-  const [workKey, selfieKey] = await Promise.all([
-    uploadToMediaBucket(meId, input.workUri, 'jpg'),
-    uploadToMediaBucket(meId, input.selfieUri, 'jpg'),
-  ]);
 
   const { data: mediaRows, error: mediaError } = await supabase
     .from('media')

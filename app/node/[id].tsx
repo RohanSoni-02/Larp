@@ -4,11 +4,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Appear } from '@/src/components/Appear';
 import { Avatar } from '@/src/components/Avatar';
 import { Button } from '@/src/components/Button';
+import { EmptyState } from '@/src/components/EmptyState';
 import { NavBar } from '@/src/components/Header';
 import { Icon, type AppIconName } from '@/src/components/Icon';
 import { Screen } from '@/src/components/Screen';
 import { Skeleton } from '@/src/components/Skeleton';
 import { useMarkNodeInProgress, useNodeDetail } from '@/src/features/trees/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 
 const STATE: Record<string, { label: string; icon: AppIconName; copy: string }> = {
@@ -21,9 +23,22 @@ const STATE: Record<string, { label: string; icon: AppIconName; copy: string }> 
 export default function NodeScreen() {
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: node, isLoading } = useNodeDetail(id);
+  const { data: node, isLoading, isError, refetch } = useNodeDetail(id);
   const markInProgress = useMarkNodeInProgress();
-  const close = () => router.back();
+  const close = () => goBack();
+
+  if (isError || (!isLoading && !node)) {
+    return (
+      <Screen header={<NavBar onClose={close} />}>
+        <EmptyState
+          icon="trees"
+          title="Couldn’t load this node"
+          body="Check your connection and try again."
+          action={<Button title="Try again" variant="secondary" size="sm" onPress={() => void refetch()} />}
+        />
+      </Screen>
+    );
+  }
 
   if (isLoading || !node) {
     return (

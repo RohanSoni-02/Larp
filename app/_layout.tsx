@@ -14,6 +14,7 @@ import '@/src/lib/webAlert';
 import { SessionProvider, useSession } from '@/src/features/auth/SessionProvider';
 import { MessagesBridge } from '@/src/features/messages/MessagesBridge';
 import { useMyProfile } from '@/src/features/profile/hooks';
+import { useInviteStore } from '@/src/stores/invite';
 import { AppThemeProvider, useAppFonts, useTheme } from '@/src/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -47,6 +48,7 @@ export default function RootLayout() {
 function RootNavigator() {
   const { session, isLoading, passwordRecovery } = useSession();
   const { data: profile, isLoading: profileLoading } = useMyProfile(session?.user?.id);
+  const resumeInvite = useInviteStore((s) => s.resumeAfterSignIn && Boolean(s.pending));
   const segments = useSegments();
   const { isDark, colors } = useTheme();
 
@@ -70,6 +72,8 @@ function RootNavigator() {
     if (session && passwordRecovery) return <Redirect href="/reset-password" />;
     if (!session && !inAuthGroup) return <Redirect href="/welcome" />;
     if (session && !onboarded && parts[1] !== 'onboarding') return <Redirect href="/onboarding" />;
+    // Not tied to the auth group: the stack remounts on `/` while the profile loads after sign-in.
+    if (session && onboarded && resumeInvite) return <Redirect href="/invite" />;
     if (session && onboarded && inAuthGroup) return <Redirect href="/" />;
   }
 

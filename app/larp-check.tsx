@@ -13,6 +13,7 @@ import { Screen } from '@/src/components/Screen';
 import { useMyCheck, usePostLarpCheck, useTodayWindow } from '@/src/features/larpcheck/hooks';
 import { useMyPortfolio } from '@/src/features/trees/hooks';
 import { formatClock } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { useNow } from '@/src/lib/useNow';
 import { fonts, useTheme } from '@/src/theme';
 
@@ -52,13 +53,16 @@ export default function LarpCheckScreen() {
     post.mutate(
       { windowId: window.id, skillId, workUri, selfieUri },
       {
-        onSuccess: () => router.back(),
+        onSuccess: () => goBack(),
         onError: (e) => Alert.alert('Could not post', e instanceof Error ? e.message : 'Try again.'),
       },
     );
   };
 
-  const capturing = !myCheck && live;
+  // Windows only exist once they've fired, so a past one can still take a late post
+  // (the server marks it late and skips the XP).
+  const capturing = Boolean(window) && !myCheck;
+  const late = capturing && !live;
   const missing = !workUri ? 'Add a photo of the work' : !selfieUri ? 'Add your selfie' : null;
 
   return (
@@ -66,7 +70,7 @@ export default function LarpCheckScreen() {
       scroll
       header={
         <NavBar
-          onClose={() => router.back()}
+          onClose={() => goBack()}
           right={
             live ? (
               <View
@@ -84,14 +88,14 @@ export default function LarpCheckScreen() {
       footer={
         capturing ? (
           <Button
-            title={post.isPending ? 'Posting…' : (missing ?? 'Post Larp Check · +10 XP')}
+            title={post.isPending ? 'Posting…' : (missing ?? (late ? 'Post late' : 'Post Larp Check · +10 XP'))}
             size="lg"
             onPress={submit}
             disabled={Boolean(missing) || !skillId || post.isPending}
             loading={post.isPending}
           />
         ) : myCheck ? (
-          <Button title="Back to feed" size="lg" onPress={() => router.back()} />
+          <Button title="Back to feed" size="lg" onPress={() => goBack()} />
         ) : undefined
       }
     >
@@ -109,11 +113,13 @@ export default function LarpCheckScreen() {
             ? 'Posted. Your proof is live.'
             : live
               ? 'Two minutes. Show the work and your face. No filters, no do-overs.'
-              : 'No Larp Check is live right now. It fires once a day at a random moment inside your window.'}
+              : late
+                ? 'You missed the two minutes. Post now to see everyone else’s. It’s marked late and doesn’t earn XP.'
+                : 'No Larp Check is live right now. It fires once a day at a random moment inside your window.'}
         </Text>
       </Appear>
 
-      {!live && !myCheck ? (
+      {!capturing && !myCheck ? (
         <Button
           title="Choose when checks can fire"
           icon="clock"

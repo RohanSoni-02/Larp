@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { NavBar } from '@/src/components/Header';
 import { Screen } from '@/src/components/Screen';
 import { FormIntro, FormLabel, SkillPicker, useDefaultSkillId } from '@/src/features/explore/CreateForm';
 import { useCreateStandard } from '@/src/features/explore/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 
 const RUNG_EXAMPLES = ['5 s negatives', '1 rep with a pause', '8 reps', '15 reps strict'];
@@ -33,7 +34,7 @@ export default function SetStandardScreen() {
     create.mutate(
       { skillId, title: title.trim(), description: description.trim(), ladder: filled },
       {
-        onSuccess: () => router.back(),
+        onSuccess: () => goBack(),
         onError: (e) => Alert.alert('Could not set the standard', e instanceof Error ? e.message : 'Try again.'),
       },
     );
@@ -42,7 +43,7 @@ export default function SetStandardScreen() {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button title="Set standard" icon="medal" size="lg" onPress={submit} disabled={!valid || create.isPending} loading={create.isPending} />
       }

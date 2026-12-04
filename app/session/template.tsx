@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -11,6 +10,7 @@ import { Stepper } from '@/src/components/Stepper';
 import { Screen } from '@/src/components/Screen';
 import { isValidPlan, planMinutes, type TemplateBlock } from '@/src/features/templates/blocks';
 import { useDeleteTemplate, useMyTemplates, useSaveTemplate } from '@/src/features/templates/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { useSessionStore } from '@/src/stores/session';
 import { fonts, useTheme } from '@/src/theme';
 
@@ -39,7 +39,7 @@ export default function TemplateEditorScreen() {
     save.mutate(
       { ...plan, skillId },
       {
-        onSuccess: () => router.back(),
+        onSuccess: () => goBack(),
         onError: (e) => Alert.alert('Could not save', e instanceof Error ? e.message : 'Try again.'),
       },
     );
@@ -47,7 +47,7 @@ export default function TemplateEditorScreen() {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button
           title={`Save template · ${planMinutes(plan)} min`}

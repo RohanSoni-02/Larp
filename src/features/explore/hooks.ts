@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { isSupabaseConfigured } from '@/src/lib/env';
+import { alertError } from '@/src/lib/errors';
 
 import * as api from './api';
 
@@ -67,6 +68,7 @@ export function useSetQuestJoined() {
   return useMutation({
     mutationFn: ({ questId, join }: { questId: string; join: boolean }) =>
       api.setQuestJoined(meId!, questId, join),
+    onError: alertError('Could not update the quest'),
     onSettled: () => qc.invalidateQueries({ queryKey: ['explore'] }),
   });
 }
@@ -77,6 +79,7 @@ export function useSetRsvp() {
   return useMutation({
     mutationFn: ({ eventId, going }: { eventId: string; going: boolean }) =>
       api.setRsvp(meId!, eventId, going),
+    onError: alertError('Could not update your RSVP'),
     onSettled: () => qc.invalidateQueries({ queryKey: ['explore'] }),
   });
 }

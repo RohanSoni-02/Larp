@@ -269,11 +269,14 @@ export async function setFollowing(meId: string, userId: string, follow: boolean
 }
 
 export async function reportContent(
+  meId: string,
   targetType: 'session' | 'comment' | 'profile' | 'larp_check',
   targetId: string,
   reason: string,
 ): Promise<void> {
-  const { error } = await supabase.from('reports').insert({ target_type: targetType, target_id: targetId, reason });
+  const { error } = await supabase
+    .from('reports')
+    .insert({ reporter_id: meId, target_type: targetType, target_id: targetId, reason });
   if (error) throw error;
 }
 

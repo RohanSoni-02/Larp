@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
@@ -8,6 +8,7 @@ import { Button } from '@/src/components/Button';
 import { Icon, type AppIconName } from '@/src/components/Icon';
 import { Screen } from '@/src/components/Screen';
 import { Stamp } from '@/src/components/Stamp';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 import { durations, springs } from '@/src/theme/motion';
 import { tierName } from '@/src/types/app';
@@ -28,6 +29,12 @@ type CelebrationResult = {
 };
 
 const COUNT_MS = 900;
+
+const XP_REASONS: Record<string, string> = {
+  session: 'Practice time',
+  node_landed: 'Node landed',
+  streak_bonus: 'Streak bonus',
+};
 
 /** Counts up to `target` with an ease-out, so the last few points land slowly. */
 function useCountUp(target: number, enabled: boolean): number {
@@ -69,7 +76,7 @@ export default function CelebrationScreen() {
 
   if (!result) {
     return (
-      <Screen footer={<Button title="Done" size="lg" onPress={() => router.back()} />}>
+      <Screen footer={<Button title="Done" size="lg" onPress={() => goBack()} />}>
         <View style={styles.center}>
           <View style={[styles.savedIcon, { backgroundColor: colors.accentSoft }]}>
             <Icon name="check" size={28} color={colors.accentStrong} weight="bold" />
@@ -90,7 +97,7 @@ export default function CelebrationScreen() {
   const breakdown = result.xp_breakdown ?? [];
 
   return (
-    <Screen scroll contentStyle={styles.content} footer={<Button title="Done" size="lg" onPress={() => router.back()} />}>
+    <Screen scroll contentStyle={styles.content} footer={<Button title="Done" size="lg" onPress={() => goBack()} />}>
       <Animated.View style={[styles.hero, heroStyle]} accessibilityLabel={`Plus ${result.xp_gained} XP`}>
         <View style={styles.xpRow}>
           <Text style={[styles.xp, { color: colors.gold }]}>+{xp}</Text>
@@ -127,7 +134,7 @@ export default function CelebrationScreen() {
           {breakdown.map((b, i) => (
             <View key={i} style={[styles.line, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line }]}>
               <Text style={[styles.lineReason, { color: colors.ink }]} numberOfLines={1}>
-                {b.reason}
+                {XP_REASONS[b.reason] ?? b.reason}
               </Text>
               <Text style={[styles.lineAmount, { color: colors.ink }]}>+{b.amount}</Text>
             </View>

@@ -20,6 +20,8 @@ import { useMyTemplates } from '@/src/features/templates/hooks';
 import { useMyPortfolio, useSkillTree } from '@/src/features/trees/hooks';
 import { useUsableSkills } from '@/src/features/skills/hooks';
 import { formatClock } from '@/src/lib/format';
+import { queryClient } from '@/src/lib/queryClient';
+import { goBack } from '@/src/lib/navigation';
 import { elapsedSec, useSessionStore } from '@/src/stores/session';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
 
@@ -57,6 +59,29 @@ export default function NewSessionScreen() {
       });
     } else if (active && params.standardId && params.skillId === active.skillId && !active.standardId) {
       store.setStandard(params.standardId);
+    } else if (
+      active &&
+      params.skillId &&
+      (params.skillId !== active.skillId ||
+        (params.nodeId ?? null) !== active.nodeId ||
+        (params.roomId ?? null) !== active.roomId ||
+        (params.standardId ?? null) !== (active.standardId ?? null))
+    ) {
+      const target = {
+        skillId: params.skillId,
+        nodeId: params.nodeId ?? null,
+        label: params.label ?? '',
+        roomId: params.roomId ?? null,
+        standardId: params.standardId ?? null,
+      };
+      Alert.alert(
+        'A session is already running',
+        'Switch it over to what you just picked? Your time, note and proof carry over.',
+        [
+          { text: 'Keep current', style: 'cancel' },
+          { text: 'Switch', onPress: () => store.retarget(target) },
+        ],
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -115,6 +140,8 @@ export default function NewSessionScreen() {
         }
       }
       store.discard();
+      // A save moves the feed, trees, XP, streak and boards at once.
+      void queryClient.invalidateQueries();
       router.replace({
         pathname: '/session/celebration',
         params: { result: JSON.stringify({ ...result, skillName: skill?.name ?? '' }) },
@@ -131,7 +158,7 @@ export default function NewSessionScreen() {
       scroll
       header={
         <NavBar
-          onClose={active ? undefined : () => router.back()}
+          onClose={active ? undefined : () => goBack()}
           right={
             active ? (
               <NavAction
@@ -139,7 +166,7 @@ export default function NewSessionScreen() {
                 tone="bad"
                 onPress={() => {
                   store.discard();
-                  router.back();
+                  goBack();
                 }}
               />
             ) : null
@@ -250,7 +277,7 @@ export default function NewSessionScreen() {
               onPress={() => router.push('/session/focus')}
               accessibilityLabel="Open full-screen focus mode"
             />
-            <Button title="+10 min (demo)" variant="ghost" size="sm" onPress={store.addTenMinutes} />
+            {__DEV__ ? <Button title="+10 min (demo)" variant="ghost" size="sm" onPress={store.addTenMinutes} /> : null}
           </View>
         ) : null}
       </Card>
@@ -316,6 +343,7 @@ export default function NewSessionScreen() {
         placeholderTextColor={colors.subtle}
         selectionColor={colors.accent}
         multiline
+        maxLength={500}
         accessibilityLabel="Session note"
         style={[styles.note, { backgroundColor: colors.surface2, borderColor: colors.surface2, color: colors.ink }]}
       />

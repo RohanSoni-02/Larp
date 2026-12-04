@@ -32,6 +32,10 @@ export async function saveActiveSession(meId: string, active: ActiveSession): Pr
   const durationSec = Math.max(60, Math.round(elapsedSec(active)));
   const startedAt = new Date(Date.now() - durationSec * 1000).toISOString();
 
+  // Upload before saving: once the session exists, a retry comes back as
+  // `already_saved` and the proof would otherwise never be attached.
+  const proofKey = active.localMedia ? await uploadProof(meId, active.localMedia) : null;
+
   const { data, error } = await supabase.rpc('save_session', {
     p_client_uuid: active.clientUuid,
     p_skill_id: active.skillId,
@@ -47,30 +51,38 @@ export async function saveActiveSession(meId: string, active: ActiveSession): Pr
   if (error) throw error;
   const result = data as SaveSessionResult;
 
-  // Proof photo/clip: compress on device, upload, attach to the session.
-  if (active.localMedia && !result.already_saved) {
-    let uri = active.localMedia.uri;
-    if (active.localMedia.kind === 'image') {
-      const manipulated = await ImageManipulator.manipulateAsync(
-        uri,
-        [{ resize: { width: 1080 } }],
-        { compress: 0.72, format: ImageManipulator.SaveFormat.JPEG },
-      );
-      uri = manipulated.uri;
+  if (active.localMedia && proofKey) {
+    const attached = result.already_saved
+      ? (await supabase.from('media').select('id').eq('session_id', result.session_id).limit(1)).data?.length
+      : 0;
+    if (!attached) {
+      const { error: mediaError } = await supabase.from('media').insert({
+        owner_id: meId,
+        session_id: result.session_id,
+        kind: active.localMedia.kind,
+        storage_key: proofKey,
+        duration_ms:
+          active.localMedia.kind === 'video' && active.localMedia.durationMs
+            ? Math.min(30_000, Math.round(active.localMedia.durationMs))
+            : null,
+      });
+      if (mediaError) throw mediaError;
     }
-    const key = await uploadToMediaBucket(meId, uri, active.localMedia.kind === 'video' ? 'mp4' : 'jpg');
-    const { error: mediaError } = await supabase.from('media').insert({
-      owner_id: meId,
-      session_id: result.session_id,
-      kind: active.localMedia.kind,
-      storage_key: key,
-      duration_ms:
-        active.localMedia.kind === 'video' && active.localMedia.durationMs
-          ? Math.min(30_000, Math.round(active.localMedia.durationMs))
-          : null,
-    });
-    if (mediaError) throw mediaError;
   }
 
   return result;
+}
+
+/** Compress a proof photo on device and upload it; returns the storage key. */
+async function uploadProof(meId: string, media: NonNullable<ActiveSession['localMedia']>): Promise<string> {
+  let uri = media.uri;
+  if (media.kind === 'image') {
+    const manipulated = await ImageManipulator.manipulateAsync(
+      uri,
+      [{ resize: { width: 1080 } }],
+      { compress: 0.72, format: ImageManipulator.SaveFormat.JPEG },
+    );
+    uri = manipulated.uri;
+  }
+  return uploadToMediaBucket(meId, uri, media.kind === 'video' ? 'mp4' : 'jpg');
 }

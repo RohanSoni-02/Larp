@@ -1,3 +1,4 @@
+import { uuid } from 'expo';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -23,6 +24,7 @@ import { useSession } from '@/src/features/auth/SessionProvider';
 import type { ChatMessage } from '@/src/features/messages/api';
 import { useChatPartner, useMarkConversationRead, useMessages, useSendMessage } from '@/src/features/messages/hooks';
 import { dayKey, formatTime } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
 
 /** Messages from one person closer together than this share a bubble group. */
@@ -119,7 +121,7 @@ export default function ConversationScreen() {
     if (!text || !meId || !id) return;
     setBody('');
     send
-      .mutateAsync({ id: globalThis.crypto.randomUUID(), senderId: meId, body: text, at: new Date().toISOString() })
+      .mutateAsync({ id: uuid.v4(), senderId: meId, body: text, at: new Date().toISOString() })
       .catch((e: unknown) => {
         setBody((current) => current || text);
         Alert.alert('Message not sent', e instanceof Error ? e.message : 'Try again.');
@@ -151,7 +153,7 @@ export default function ConversationScreen() {
         header={
           <NavBar
             title={partner?.name}
-            onBack={() => router.back()}
+            onBack={() => goBack()}
             divider
             right={
               partner ? (

@@ -11,6 +11,7 @@ import { Skeleton } from '@/src/components/Skeleton';
 import { Seg } from '@/src/components/Seg';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { useLeaderboard, useMyGuildIds, useSetGuildMember } from '@/src/features/leaderboard/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { useNow } from '@/src/lib/useNow';
 import { fonts, useTheme } from '@/src/theme';
 import { tierName } from '@/src/types/app';
@@ -77,7 +78,7 @@ export default function LeaderboardScreen() {
   }
 
   return (
-    <Screen scroll header={<NavBar onBack={() => router.back()} />}>
+    <Screen scroll header={<NavBar onBack={() => goBack()} />}>
       <Text style={[styles.kicker, { color: accent }]}>{isGuild ? 'GUILD LEADERBOARD' : 'SKILL LEADERBOARD'}</Text>
       <Text style={[styles.title, { color: colors.ink }]}>{params.title ?? 'Leaderboard'}</Text>
       <Text style={[styles.sub, { color: colors.muted }]}>
@@ -115,7 +116,14 @@ export default function LeaderboardScreen() {
           <Skeleton height={56} radius={16} />
         </View>
       ) : list.length === 0 ? (
-        <EmptyState icon="podium" title="No one on the board yet" body="Log a session and you’ll take first place." />
+        <EmptyState
+          icon="podium"
+          title={days === '7' ? 'No one on the board this week' : 'No one on the board yet'}
+          body="Log a session and you’ll take first place."
+          action={
+            days === '7' ? <Button title="Show 30 days" variant="secondary" size="sm" onPress={() => setDays('30')} /> : undefined
+          }
+        />
       ) : (
         <View style={{ marginTop: 16 }}>
           <LeaderboardCard

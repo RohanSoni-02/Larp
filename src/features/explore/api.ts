@@ -20,7 +20,8 @@ export type SearchResult = {
 };
 
 export async function searchPeople(query: string): Promise<SearchResult['users']> {
-  const q = query.trim();
+  // Commas, brackets and quotes are syntax inside PostgREST's `or=(...)` filter.
+  const q = query.replace(/[,()"\\]/g, ' ').trim();
   if (!q) return [];
   const { data, error } = await supabase
     .from('profiles')

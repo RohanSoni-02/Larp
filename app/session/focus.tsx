@@ -10,6 +10,7 @@ import { Icon } from '@/src/components/Icon';
 import { PressableScale } from '@/src/components/PressableScale';
 import { blockAt } from '@/src/features/templates/blocks';
 import { formatClock } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { useNow } from '@/src/lib/useNow';
 import { elapsedSec, useSessionStore } from '@/src/stores/session';
 import { fonts } from '@/src/theme';
@@ -49,7 +50,7 @@ export default function FocusScreen() {
           <Text style={styles.big}>No session running</Text>
           <Text style={styles.total}>Start a session first, then come back here to lock in.</Text>
         </View>
-        <PressableScale onPress={() => router.back()} style={[styles.secondary, { marginBottom: insets.bottom + 20 }]} accessibilityRole="button">
+        <PressableScale onPress={() => goBack()} style={[styles.secondary, { marginBottom: insets.bottom + 20 }]} accessibilityRole="button">
           <Text style={styles.secondaryText}>Back</Text>
         </PressableScale>
       </View>
@@ -67,7 +68,7 @@ export default function FocusScreen() {
     <View style={[styles.root, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 20 }]}>
       <StatusBar style="light" />
       <View style={styles.top}>
-        <PressableScale onPress={() => router.back()} scale={0.9} hitSlop={10} accessibilityRole="button" accessibilityLabel="Leave focus mode" style={styles.exit}>
+        <PressableScale onPress={() => goBack()} scale={0.9} hitSlop={10} accessibilityRole="button" accessibilityLabel="Leave focus mode" style={styles.exit}>
           <Icon name="chevron-down" size={18} color="#FFFFFF" weight="semibold" />
         </PressableScale>
         <Text style={styles.topMeta}>{plan ? plan.name : 'Free practice'}</Text>
@@ -132,7 +133,7 @@ export default function FocusScreen() {
           <Icon name={running ? 'pause' : 'play'} size={18} color={running ? '#FFFFFF' : BG} />
           <Text style={[styles.primaryText, !running && { color: BG }]}>{running ? 'Pause' : 'Resume'}</Text>
         </PressableScale>
-        <PressableScale onPress={() => router.back()} scale={0.975} style={styles.secondary} accessibilityRole="button">
+        <PressableScale onPress={() => goBack()} scale={0.975} style={styles.secondary} accessibilityRole="button">
           <Text style={styles.secondaryText}>Finish and save</Text>
         </PressableScale>
         <Text style={styles.tip}>Turn on Do Not Disturb. We’ll still buzz you at the end of each block.</Text>

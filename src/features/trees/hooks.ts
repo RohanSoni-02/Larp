@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { isSupabaseConfigured } from '@/src/lib/env';
+import { alertError } from '@/src/lib/errors';
 
 import * as api from './api';
 
@@ -49,6 +50,7 @@ export function useMarkNodeInProgress() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (nodeId: string) => api.markNodeInProgress(nodeId),
+    onError: alertError('Could not update the node'),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['tree'] });
       void qc.invalidateQueries({ queryKey: ['node'] });

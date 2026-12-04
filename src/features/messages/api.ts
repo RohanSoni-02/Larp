@@ -96,14 +96,15 @@ export async function markConversationRead(conversationId: string): Promise<void
 export async function listFollowing(meId: string): Promise<ChatPerson[]> {
   const { data, error } = await supabase
     .from('follows')
-    .select('profiles!follows_followee_id_fkey ( id, handle, display_name, avatar_color )')
+    .select('profiles!follows_followee_id_fkey ( id, handle, display_name, avatar_color, is_official )')
     .eq('follower_id', meId)
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) throw error;
+  // Official guides can't receive messages (start_conversation rejects them).
   return (data ?? [])
     .map((row: any) => row.profiles)
-    .filter(Boolean)
+    .filter((p: any) => p && !p.is_official)
     .map((p: any) => ({ id: p.id, handle: p.handle, name: p.display_name || p.handle, color: p.avatar_color }));
 }
 

@@ -1,6 +1,6 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/src/components/Avatar';
 import { EmptyState } from '@/src/components/EmptyState';
@@ -9,7 +9,8 @@ import { Icon } from '@/src/components/Icon';
 import { PressableScale } from '@/src/components/PressableScale';
 import { Screen } from '@/src/components/Screen';
 import { useAddComment, useComments } from '@/src/features/posts/comments';
-import { formatTime } from '@/src/lib/format';
+import { formatRelativeTime } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 import type { CommentRow } from '@/src/types/app';
 
@@ -20,7 +21,7 @@ function CommentItem({ comment, replies, onReply }: { comment: CommentRow; repli
       <Avatar name={comment.authorName} color={comment.authorColor} size={34} />
       <View style={{ flex: 1 }}>
         <Text style={[styles.commentMeta, { color: colors.muted }]}>
-          <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold }}>{comment.authorName}</Text> · {formatTime(comment.at)}
+          <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold }}>{comment.authorName}</Text> · {formatRelativeTime(comment.at)}
         </Text>
         <Text style={[styles.commentBody, { color: colors.ink }]}>{comment.body}</Text>
         <Pressable onPress={() => onReply(comment)} hitSlop={8}>
@@ -31,7 +32,7 @@ function CommentItem({ comment, replies, onReply }: { comment: CommentRow; repli
             <Avatar name={r.authorName} color={r.authorColor} size={26} />
             <View style={{ flex: 1 }}>
               <Text style={[styles.commentMeta, { color: colors.muted }]}>
-                <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold }}>{r.authorName}</Text> · {formatTime(r.at)}
+                <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold }}>{r.authorName}</Text> · {formatRelativeTime(r.at)}
               </Text>
               <Text style={[styles.commentBody, { color: colors.ink }]}>{r.body}</Text>
             </View>
@@ -71,7 +72,10 @@ export default function CommentsScreen() {
     if (!text) return;
     addComment.mutate(
       { body: text, parentId: replyTo?.id ?? null },
-      { onSuccess: () => { setBody(''); setReplyTo(null); } },
+      {
+        onSuccess: () => { setBody(''); setReplyTo(null); },
+        onError: (e) => Alert.alert('Could not post comment', e instanceof Error ? e.message : 'Try again.'),
+      },
     );
   };
 
@@ -81,7 +85,7 @@ export default function CommentsScreen() {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <Screen
       scroll
-      header={<NavBar title="Comments" onClose={() => router.back()} divider />}
+      header={<NavBar title="Comments" onClose={() => goBack()} divider />}
       footer={
         <View>
           {replyTo ? (
@@ -105,6 +109,7 @@ export default function CommentsScreen() {
               selectionColor={colors.accent}
               style={[styles.input, { color: colors.ink }]}
               multiline
+              maxLength={1000}
               accessibilityLabel="Comment text"
             />
             <PressableScale

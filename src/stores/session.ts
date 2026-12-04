@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { uuid } from 'expo';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -37,6 +38,14 @@ type SessionState = {
     label?: string;
     roomId?: string | null;
     plan?: SessionPlan | null;
+    standardId?: string | null;
+  }) => void;
+  /** Point the running session at a new skill/node/room/standard, keeping its time, note and proof. */
+  retarget: (target: {
+    skillId: string;
+    nodeId?: string | null;
+    label?: string;
+    roomId?: string | null;
     standardId?: string | null;
   }) => void;
   toggle: () => void;
@@ -78,7 +87,7 @@ export const useSessionStore = create<SessionState>()(
         active: null,
         begin: ({ skillId, nodeId = null, label = '', roomId = null, plan = null, standardId = null }) => {
           const active: ActiveSession = {
-            clientUuid: globalThis.crypto.randomUUID(),
+            clientUuid: uuid.v4(),
             skillId,
             nodeId,
             label,
@@ -96,6 +105,8 @@ export const useSessionStore = create<SessionState>()(
           set({ active });
           syncAlerts(active);
         },
+        retarget: ({ skillId, nodeId = null, label = '', roomId = null, standardId = null }) =>
+          update((a) => ({ ...a, skillId, nodeId, label, roomId, standardId, standardRung: null, landed: false })),
         toggle: () =>
           update(
             (a) =>

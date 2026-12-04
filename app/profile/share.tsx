@@ -1,5 +1,4 @@
-import { router } from 'expo-router';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Appear } from '@/src/components/Appear';
 import { Avatar } from '@/src/components/Avatar';
@@ -9,10 +8,13 @@ import { Icon } from '@/src/components/Icon';
 import { Screen } from '@/src/components/Screen';
 import { LogoMark } from '@/src/components/Wordmark';
 import { useSession } from '@/src/features/auth/SessionProvider';
+import { buildInviteLink } from '@/src/features/invite/api';
 import { useMyProfile } from '@/src/features/profile/hooks';
 import { usePortfolio } from '@/src/features/trees/hooks';
 import { levelFromXp } from '@/src/gamification/levels';
 import { formatDuration } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
+import { shareText } from '@/src/lib/share';
 import { fonts, tierMetal, useTheme } from '@/src/theme';
 import { tierName } from '@/src/types/app';
 
@@ -28,16 +30,15 @@ export default function ShareCardScreen() {
   const level = levelFromXp(profile.xp_total);
   const top = (portfolio ?? []).slice(0, 3);
 
-  const shareText = () => {
-    void Share.share({
-      message: `I'm level ${level.level} on larpr${top.length > 0 ? ` — ${top.map((p) => `${p.skills.name} (${tierName(p.tier)})`).join(', ')}` : ''}. Come practice with me: @${profile.handle}`,
-    });
-  };
+  const share = () =>
+    void shareText(
+      `I'm level ${level.level} on larpr${top.length > 0 ? ` — ${top.map((p) => `${p.skills.name} (${tierName(p.tier)})`).join(', ')}` : ''}. Come practice with me: ${buildInviteLink(profile.handle)}`,
+    );
 
   return (
     <Screen
-      header={<NavBar title="Share profile" onClose={() => router.back()} />}
-      footer={<Button title="Share" icon="share-up" size="lg" onPress={shareText} />}
+      header={<NavBar title="Share profile" onClose={() => goBack()} />}
+      footer={<Button title="Share" icon="share-up" size="lg" onPress={share} />}
     >
       <View style={styles.center}>
         <Appear style={styles.cardWrap}>

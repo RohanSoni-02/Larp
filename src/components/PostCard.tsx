@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Animated, Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/src/components/Avatar';
 import { Icon } from '@/src/components/Icon';
@@ -12,7 +12,9 @@ import { TierPill } from '@/src/components/TierPill';
 import { VideoProof } from '@/src/components/VideoProof';
 import { officialMediaUrl, usePostMediaUrl } from '@/src/features/media/public';
 import { useToggleKudo, useToggleSave } from '@/src/features/posts/hooks';
+import { siteLink } from '@/src/lib/env';
 import { formatDuration, formatRelativeTime } from '@/src/lib/format';
+import { shareText } from '@/src/lib/share';
 import { fonts, useTheme } from '@/src/theme';
 import { kudoLabelsFor, tierName, type FeedPost } from '@/src/types/app';
 
@@ -132,9 +134,9 @@ export function PostCard({ post, meId }: { post: FeedPost; meId: string | undefi
     router.push({ pathname: '/comments/[id]', params: { id: post.id, kind: post.kind } });
 
   const share = () =>
-    void Share.share({
-      message: `${isMe ? 'My' : `${post.authorName}’s`} ${post.skillLower} session on larpr`,
-    });
+    void shareText(
+      `${isMe ? 'My' : `${post.authorName}’s`} ${post.skillLower} session on larpr: ${siteLink(`/post/${post.id}`, { kind: post.kind })}`,
+    );
 
   const summary = [
     totalKudos > 0 ? `${totalKudos} ${totalKudos === 1 ? 'kudo' : 'kudos'}` : null,

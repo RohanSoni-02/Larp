@@ -36,6 +36,12 @@ export default function InviteScreen() {
     if (params.from) setPending({ from: params.from, skill: params.skill ?? null });
   }, [params.from, params.skill, setPending]);
 
+  const resumeAfterSignIn = useInviteStore((s) => s.resumeAfterSignIn);
+  const setResumeAfterSignIn = useInviteStore((s) => s.setResumeAfterSignIn);
+  useEffect(() => {
+    if (session && resumeAfterSignIn) setResumeAfterSignIn(false);
+  }, [session, resumeAfterSignIn, setResumeAfterSignIn]);
+
   const { data: preview, isLoading } = useQuery({
     queryKey: ['invite-preview', invite?.from, invite?.skill],
     enabled: Boolean(invite),
@@ -144,6 +150,7 @@ export default function InviteScreen() {
                   variant="ghost"
                   onPress={() => {
                     prefillOnboarding();
+                    setResumeAfterSignIn(true);
                     router.replace('/sign-in');
                   }}
                 />

@@ -6,7 +6,6 @@ import {
   type CameraType,
 } from 'expo-camera';
 import { useKeepAwake } from 'expo-keep-awake';
-import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -33,6 +32,7 @@ import { PressableScale } from '@/src/components/PressableScale';
 import { Scrim } from '@/src/components/Scrim';
 import { MAX_CLIP_MS, MAX_CLIP_SEC, pickProofFromLibrary, type Proof } from '@/src/features/session/proof';
 import { formatClock } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { useNow } from '@/src/lib/useNow';
 import { elapsedSec, useSessionStore } from '@/src/stores/session';
 import { fonts } from '@/src/theme';
@@ -97,7 +97,7 @@ export default function CaptureScreen() {
 
   const attach = (proof: Proof) => {
     setMedia(proof);
-    router.back();
+    goBack();
   };
 
   const upload = async () => {
@@ -162,7 +162,7 @@ export default function CaptureScreen() {
   if (!hasSession) {
     return (
       <Notice icon="timer" title="No session running" body="Start a session first, then film your practice from there.">
-        <Action title="Back" tone="secondary" onPress={() => router.back()} />
+        <Action title="Back" tone="secondary" onPress={() => goBack()} />
       </Notice>
     );
   }
@@ -214,7 +214,7 @@ export default function CaptureScreen() {
         body="We couldn't start a camera on this device. You can still add a photo or clip from your library."
       >
         <Action title="Upload from library" icon="photo" onPress={upload} />
-        <Action title="Back to session" tone="secondary" onPress={() => router.back()} />
+        <Action title="Back to session" tone="secondary" onPress={() => goBack()} />
       </Notice>
     );
   }
@@ -281,7 +281,7 @@ export default function CaptureScreen() {
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <View style={styles.side}>
           {!recording ? (
-            <IconButton name="close" variant="glass" size={18} onPress={() => router.back()} accessibilityLabel="Close camera" />
+            <IconButton name="close" variant="glass" size={18} onPress={() => goBack()} accessibilityLabel="Close camera" />
           ) : null}
         </View>
         <SessionClock />
@@ -486,7 +486,7 @@ function Notice({ icon, title, body, children }: { icon: AppIconName; title: str
   return (
     <View style={[styles.root, styles.notice, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 20 }]}>
       <StatusBar style="light" />
-      <IconButton name="close" variant="glass" size={18} onPress={() => router.back()} accessibilityLabel="Close camera" />
+      <IconButton name="close" variant="glass" size={18} onPress={() => goBack()} accessibilityLabel="Close camera" />
       <View style={styles.center}>
         <View style={styles.noticeIcon}>
           <Icon name={icon} size={28} color="#FFFFFF" />

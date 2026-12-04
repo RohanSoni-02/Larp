@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -12,6 +11,7 @@ import { NavBar } from '@/src/components/Header';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { findNearDuplicate, SWATCHES, TREE_TEMPLATE } from '@/src/features/skills/catalog';
 import { useAddSkillToPortfolio, useCreateCustomSkill, useUsableSkills } from '@/src/features/skills/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 import { CATEGORY_LABELS, type SkillCategory } from '@/src/types/app';
 
@@ -54,7 +54,7 @@ export default function CreateSkillScreen() {
         branches: TREE_TEMPLATE.map((b, i) => ({ name: b.branch, steps: steps[i] ?? [] })),
       });
       await addToPortfolio.mutateAsync(skillId);
-      router.back();
+      goBack();
     } catch (e) {
       Alert.alert('Could not create skill', e instanceof Error ? e.message : 'Try again.');
     }
@@ -64,7 +64,7 @@ export default function CreateSkillScreen() {
     if (!duplicate) return;
     try {
       await addToPortfolio.mutateAsync(duplicate.id);
-      router.back();
+      goBack();
     } catch (e) {
       Alert.alert('Could not add skill', e instanceof Error ? e.message : 'Try again.');
     }
@@ -75,7 +75,7 @@ export default function CreateSkillScreen() {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button
           title={busy ? 'Creating…' : 'Create skill'}

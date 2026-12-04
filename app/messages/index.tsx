@@ -10,6 +10,7 @@ import { Screen } from '@/src/components/Screen';
 import type { ConversationSummary } from '@/src/features/messages/api';
 import { useConversations } from '@/src/features/messages/hooks';
 import { formatRelativeTime } from '@/src/lib/format';
+import { goBack } from '@/src/lib/navigation';
 import { useNow } from '@/src/lib/useNow';
 import { fonts, useTheme } from '@/src/theme';
 
@@ -67,7 +68,7 @@ export default function MessagesScreen() {
       scroll
       header={
         <NavBar
-          onBack={() => router.back()}
+          onBack={() => goBack()}
           right={<IconButton name="edit" size={20} onPress={newMessage} accessibilityLabel="New message" />}
         />
       }

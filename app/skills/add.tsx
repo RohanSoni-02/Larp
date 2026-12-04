@@ -14,6 +14,7 @@ import { CATEGORIES, createCustomSkill, SWATCHES, TREE_TEMPLATE } from '@/src/fe
 import { useAddSkillToPortfolio } from '@/src/features/skills/hooks';
 import { buildCatalogSphereImages } from '@/src/features/skills/skillImages';
 import { useMyPortfolio } from '@/src/features/trees/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 import type { SkillCategory } from '@/src/types/app';
 
@@ -47,7 +48,7 @@ export default function AddSkillScreen() {
             branches: TREE_TEMPLATE.map((b) => ({ name: b.branch, steps: b.steps })),
           }));
         await addToPortfolio(skillId);
-        router.back();
+        goBack();
       } catch (e) {
         Alert.alert('Could not add skill', e instanceof Error ? e.message : 'Try again.');
       } finally {
@@ -83,7 +84,7 @@ export default function AddSkillScreen() {
   );
 
   return (
-    <Screen scroll header={<NavBar onClose={() => router.back()} />}>
+    <Screen scroll header={<NavBar onClose={() => goBack()} />}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.ink }]}>Add a skill</Text>
       </View>

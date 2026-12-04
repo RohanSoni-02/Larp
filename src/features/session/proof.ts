@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import type { ActiveSession } from '@/src/stores/session';
 
@@ -18,7 +18,9 @@ export function isClipTooLong(durationMs: number | null | undefined): boolean {
 
 export function proofFromAsset(asset: ImagePicker.ImagePickerAsset): Proof {
   const isVideo = asset.type === 'video';
-  return { uri: asset.uri, kind: isVideo ? 'video' : 'image', durationMs: isVideo ? (asset.duration ?? null) : null };
+  // The web picker reports the <video> element's duration, which is in seconds.
+  const durationMs = asset.duration == null ? null : Platform.OS === 'web' ? asset.duration * 1000 : asset.duration;
+  return { uri: asset.uri, kind: isVideo ? 'video' : 'image', durationMs: isVideo ? durationMs : null };
 }
 
 /** Pick an existing photo or clip. Null when cancelled or the clip is over the cap. */

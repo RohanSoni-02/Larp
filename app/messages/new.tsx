@@ -11,6 +11,7 @@ import { useSession } from '@/src/features/auth/SessionProvider';
 import { useSearchPeople } from '@/src/features/explore/hooks';
 import type { ChatPerson } from '@/src/features/messages/api';
 import { useFollowing, useStartConversation } from '@/src/features/messages/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { fonts, useTheme } from '@/src/theme';
 
 export default function NewMessageScreen() {
@@ -25,7 +26,9 @@ export default function NewMessageScreen() {
   const [opening, setOpening] = useState<string | null>(null);
 
   const people: ChatPerson[] = (
-    search ? (results ?? []).map((r) => ({ id: r.id, handle: r.handle, name: r.name, color: r.color })) : (following ?? [])
+    search
+      ? (results ?? []).filter((r) => !r.official).map((r) => ({ id: r.id, handle: r.handle, name: r.name, color: r.color }))
+      : (following ?? [])
   ).filter((p) => p.id !== meId);
 
   const open = (person: ChatPerson) => {
@@ -39,7 +42,7 @@ export default function NewMessageScreen() {
   };
 
   return (
-    <Screen scroll header={<NavBar title="New message" onClose={() => router.back()} />}>
+    <Screen scroll header={<NavBar title="New message" onClose={() => goBack()} />}>
       <Field
         label="To"
         value={query}

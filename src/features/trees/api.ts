@@ -24,7 +24,8 @@ export async function getPortfolio(userId: string): Promise<(UserSkill & { skill
     .order('tier', { ascending: false })
     .order('total_xp', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as any;
+  // Someone else's custom skill that is still in review comes back as `skills: null`.
+  return (data ?? []).filter((entry) => entry.skills) as any;
 }
 
 /**

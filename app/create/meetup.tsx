@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { NavBar } from '@/src/components/Header';
 import { Screen } from '@/src/components/Screen';
 import { defaultMeetupTime, FormIntro, FormLabel, WhenPicker } from '@/src/features/explore/CreateForm';
 import { useScheduleMeetup } from '@/src/features/explore/hooks';
+import { goBack } from '@/src/lib/navigation';
 import { useNow } from '@/src/lib/useNow';
 
 export default function PlanMeetupScreen() {
@@ -24,7 +25,7 @@ export default function PlanMeetupScreen() {
     schedule.mutate(
       { guildId: params.guildId, startsAt: when, place: place.trim(), title: title.trim() },
       {
-        onSuccess: () => router.back(),
+        onSuccess: () => goBack(),
         onError: (e) => Alert.alert('Could not schedule the meetup', e instanceof Error ? e.message : 'Try again.'),
       },
     );
@@ -32,7 +33,7 @@ export default function PlanMeetupScreen() {
   return (
     <Screen
       scroll
-      header={<NavBar onClose={() => router.back()} />}
+      header={<NavBar onClose={() => goBack()} />}
       footer={
         <Button
           title="Schedule meetup"
