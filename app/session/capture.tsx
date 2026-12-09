@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 16,
   },
-  noticeTitle: { color: '#FFFFFF', fontFamily: fonts.displayHeavy, fontSize: 26, letterSpacing: -0.7, textAlign: 'center' },
+  noticeTitle: { color: '#FFFFFF', fontFamily: fonts.displayHeavy, fontSize: 26, textAlign: 'center' },
   noticeBody: { color: '#ffffff99', fontFamily: fonts.body, fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 8 },
   noticeActions: { gap: 10 },
 });

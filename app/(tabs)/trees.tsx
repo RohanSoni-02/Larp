@@ -81,7 +81,7 @@ export default function TreesScreen() {
   const sphereImages = useMemo(
     () =>
       buildPortfolioSphereImages(portfolio ?? [], {
-        actionLabel: 'Switch to this skill tree',
+        actionLabel: 'Open this tree',
         onSelectSkill: (skill) => setTreeSkillId(skill.id),
       }),
     [portfolio, setTreeSkillId],
@@ -279,21 +279,17 @@ export default function TreesScreen() {
         <View style={[styles.sphereCard, { backgroundColor: colors.surface2 }]}>
           <View style={styles.rowBetween}>
             <Text style={[styles.sphereTitle, { color: colors.ink }]}>Your skills</Text>
-            <Text style={[styles.meta, { color: colors.muted }]}>{skills.length} skills · drag to spin</Text>
+            <Text style={[styles.meta, { color: colors.muted }]}>{skills.length} skills</Text>
           </View>
           <SphereImageGrid
             images={sphereImages}
             containerSize={300}
             sphereRadius={118}
             dragSensitivity={0.75}
-            baseImageScale={0.15}
             autoRotate
             autoRotateSpeed={0.22}
             selectedSkillId={selectedId}
             showLabels
-            onSelectImage={(img) => {
-              if (img.skillId) setTreeSkillId(img.skillId);
-            }}
           />
         </View>
       ) : null}
@@ -322,7 +318,7 @@ const styles = StyleSheet.create({
   actionsWrap: { marginTop: 12, paddingHorizontal: GUTTER },
   summaryHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   skillDot: { width: 12, height: 12, borderRadius: 6 },
-  skillName: { fontFamily: fonts.displayHeavy, fontSize: 26, lineHeight: 30, letterSpacing: -0.8, flexShrink: 1 },
+  skillName: { fontFamily: fonts.displayHeavy, fontSize: 26, lineHeight: 30, flexShrink: 1 },
   communityPill: { borderRadius: 999, paddingHorizontal: 9, height: 22, justifyContent: 'center' },
   communityPillText: { fontFamily: fonts.bodyBold, fontSize: 11.5 },
   statsRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },

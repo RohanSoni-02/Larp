@@ -117,6 +117,10 @@ export function getSkillImageUrl(name: string, category: SkillCategory, variantI
   return skillPhotoUri({ name, category }, variantIndex);
 }
 
+function plural(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}
+
 /**
  * Builds an ImageData array for a user's multi-skill portfolio.
  * Repeats skills with varied photography if the user has a small number of skills (e.g. 2-8)
@@ -141,6 +145,12 @@ export function buildPortfolioSphereImages(
     const skill = entry.skills;
     const variant = Math.floor(i / valid.length);
     const hours = Math.round((entry.total_minutes / 60) * 10) / 10;
+    const progress =
+      entry.total_minutes > 0
+        ? `${entry.total_xp} XP from ${plural(hours, 'hour')} of practice. ${
+            entry.nodes_landed > 0 ? `${plural(entry.nodes_landed, 'node')} landed.` : 'No nodes landed yet.'
+          }`
+        : 'No practice logged yet.';
 
     items.push({
       id: `portfolio-${skill.id}-${i}`,
@@ -148,9 +158,9 @@ export function buildPortfolioSphereImages(
       src: getSkillImageUrl(skill.name, skill.category, variant),
       alt: `${skill.name} (${CATEGORY_LABELS[skill.category]})`,
       title: skill.name,
-      badge: `${tierName(entry.tier)} · ${entry.total_xp} XP`,
+      badge: tierName(entry.tier),
       color: skill.color,
-      description: `${hours}h practised · ${entry.nodes_landed} nodes landed${skill.blurb ? `\n${skill.blurb}` : ''}`,
+      description: skill.blurb ? `${progress}\n${skill.blurb}` : progress,
       actionLabel: options?.actionLabel,
       onAction: options?.onSelectSkill ? () => options.onSelectSkill?.(skill) : undefined,
     });

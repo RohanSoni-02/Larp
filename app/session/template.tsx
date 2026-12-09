@@ -140,7 +140,7 @@ export default function TemplateEditorScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -1, marginTop: 4 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.15, marginTop: 4 },
   sub: { fontFamily: fonts.body, fontSize: 14.5, marginTop: 8, lineHeight: 21 },
   block: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingLeft: 12, paddingRight: 8 },
   index: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

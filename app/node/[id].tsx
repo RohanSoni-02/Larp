@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   loading: { gap: 12, paddingTop: 8 },
   footer: { gap: 10 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: 13.5, letterSpacing: -0.1, marginTop: 4 },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 34, lineHeight: 38, letterSpacing: -1.2, marginTop: 6 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 34, lineHeight: 38, letterSpacing: -0.25, marginTop: 6 },
   statePill: {
     flexDirection: 'row',
     alignItems: 'center',

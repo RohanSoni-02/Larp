@@ -19,7 +19,7 @@ import { fonts, useTheme } from '@/src/theme';
 import type { SkillCategory } from '@/src/types/app';
 
 export default function AddSkillScreen() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { session } = useSession();
   const meId = session?.user?.id;
   const { data: portfolio } = useMyPortfolio();
@@ -94,20 +94,18 @@ export default function AddSkillScreen() {
 
       <Card style={styles.sphereCard}>
         <View style={styles.sphereHeader}>
-          <Text style={[styles.sphereTitle, { color: colors.ink }]}>
-            {activeCategoryGroup.title} · {activeCategoryGroup.names.length} skills
-          </Text>
-          <Text style={[styles.sphereHint, { color: colors.muted }]}>Drag to spin · tap an orb</Text>
+          <Text style={[styles.sphereTitle, { color: colors.ink }]}>{activeCategoryGroup.title}</Text>
+          <Text style={[styles.sphereHint, { color: colors.muted }]}>Tap a skill to add it</Text>
         </View>
         <SphereImageGrid
           images={sphereImages}
           containerSize={290}
           sphereRadius={114}
           dragSensitivity={0.75}
-          baseImageScale={0.15}
           autoRotate
           autoRotateSpeed={0.22}
           showLabels
+          backdropColor={isDark ? colors.surface : colors.surface2}
         />
       </Card>
 
@@ -166,7 +164,7 @@ export default function AddSkillScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -1 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.15 },
   subtitle: { fontFamily: fonts.body, fontSize: 14.5, marginTop: 8, lineHeight: 21 },
   sphereCard: { marginTop: 14, alignItems: 'center', overflow: 'hidden' },
   sphereHeader: {

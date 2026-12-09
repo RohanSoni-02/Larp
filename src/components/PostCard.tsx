@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/src/components/Avatar';
@@ -19,6 +19,9 @@ import { fonts, useTheme } from '@/src/theme';
 import { kudoLabelsFor, tierName, type FeedPost } from '@/src/types/app';
 
 const DOUBLE_TAP_MS = 320;
+
+/** Notes up to about two lines read as a title; longer ones (guides, write-ups) as body text. */
+const TITLE_NOTE_MAX = 80;
 
 function PostMedia({ post, blurred }: { post: FeedPost; blurred: boolean }) {
   const { colors } = useTheme();
@@ -101,17 +104,15 @@ function PostMedia({ post, blurred }: { post: FeedPost; blurred: boolean }) {
   );
 }
 
-function Stat({ label, value, dot }: { label: string; value: string; dot?: string }) {
+/** A labelled fact under the caption. Facts keep their natural width; the row wraps instead of squeezing them. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.stat}>
-      <Text style={[styles.statLabel, { color: colors.muted }]}>{label}</Text>
-      <View style={styles.statValueRow}>
-        {dot ? <View style={[styles.statDot, { backgroundColor: dot }]} /> : null}
-        <Text style={[styles.statValue, { color: colors.ink }]} numberOfLines={1}>
-          {value}
-        </Text>
-      </View>
+    <View style={styles.fact}>
+      <Text style={[styles.factLabel, { color: colors.muted }]} numberOfLines={1}>
+        {label}
+      </Text>
+      {children}
     </View>
   );
 }
@@ -185,20 +186,36 @@ export function PostCard({ post, meId }: { post: FeedPost; meId: string | undefi
 
       {/* caption + stats */}
       <View style={styles.body}>
-        {post.note ? <Text style={[styles.caption, { color: colors.ink }]}>{post.note}</Text> : null}
-        <View style={styles.stats}>
-          <Stat label="Skill" value={post.skillName} dot={post.skillColor} />
+        {post.note ? (
+          <Text style={[post.note.length > TITLE_NOTE_MAX ? styles.note : styles.caption, { color: colors.ink }]}>
+            {post.note}
+          </Text>
+        ) : null}
+        <View style={styles.facts}>
+          <Fact label="Skill">
+            <View style={styles.factRow}>
+              <View style={[styles.skillDot, { backgroundColor: post.skillColor }]} />
+              <Text style={[styles.factValue, { color: colors.ink }]}>{post.skillName}</Text>
+            </View>
+          </Fact>
           {post.minutes > 0 ? (
-            <>
-              <View style={[styles.statDivider, { backgroundColor: colors.line }]} />
-              <Stat label={post.authorOfficial ? 'Suggested' : 'Time'} value={formatDuration(post.minutes * 60)} />
-            </>
+            <Fact label={post.authorOfficial ? 'Suggested' : 'Time'}>
+              <Text style={[styles.factValue, { color: colors.ink }]}>{formatDuration(post.minutes * 60)}</Text>
+            </Fact>
           ) : null}
           {post.nodeName ? (
-            <>
-              <View style={[styles.statDivider, { backgroundColor: colors.line }]} />
-              <Stat label={post.landed ? 'Landed' : 'Working on'} value={post.nodeName} />
-            </>
+            <Fact label={post.landed ? 'Landed' : 'Working on'}>
+              <View style={styles.factRow}>
+                {post.landed ? (
+                  <View style={styles.landedIcon}>
+                    <Icon name="check-circle" filled size={15} color={colors.good} />
+                  </View>
+                ) : null}
+                <Text style={[styles.factValue, { color: colors.ink }]} numberOfLines={2}>
+                  {post.nodeName}
+                </Text>
+              </View>
+            </Fact>
           ) : null}
         </View>
         {post.label ? (
@@ -283,13 +300,14 @@ const styles = StyleSheet.create({
   badgeText: { fontFamily: fonts.bodyBold, fontSize: 11.5 },
   body: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },
   caption: { fontFamily: fonts.display, fontSize: 18, lineHeight: 23, letterSpacing: -0.4, marginBottom: 14 },
-  stats: { flexDirection: 'row', alignItems: 'stretch', gap: 18 },
-  stat: { flexShrink: 1, minWidth: 0 },
-  statLabel: { fontFamily: fonts.bodyMedium, fontSize: 11.5, marginBottom: 1 },
-  statValueRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  statDot: { width: 8, height: 8, borderRadius: 4 },
-  statValue: { fontFamily: fonts.num, fontSize: 22, lineHeight: 25, fontVariant: ['tabular-nums'] },
-  statDivider: { width: StyleSheet.hairlineWidth },
+  note: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, letterSpacing: -0.1, marginBottom: 14 },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 12 },
+  fact: { flexShrink: 0, maxWidth: '100%' },
+  factLabel: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16 },
+  factRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  factValue: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 16, lineHeight: 21, letterSpacing: -0.15, marginTop: 1 },
+  skillDot: { width: 8, height: 8, borderRadius: 4, marginTop: 8 },
+  landedIcon: { marginTop: 4 },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',

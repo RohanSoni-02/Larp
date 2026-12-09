@@ -989,7 +989,7 @@ const styles = StyleSheet.create({
   weekLabel: { fontFamily: fonts.bodyBold, fontSize: 13 },
   weekRankRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 2 },
   weekRankHash: { fontFamily: fonts.numHeavy, fontSize: 30, lineHeight: 44, marginRight: 2 },
-  weekRank: { fontFamily: fonts.numHeavy, fontSize: 68, lineHeight: 70, letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  weekRank: { fontFamily: fonts.numHeavy, fontSize: 68, lineHeight: 70, fontVariant: ['tabular-nums'] },
   weekSide: { flex: 1, gap: 10, borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: 18 },
   weekValue: { fontFamily: fonts.numHeavy, fontSize: 28, lineHeight: 30, fontVariant: ['tabular-nums'] },
   weekStatLabel: { fontFamily: fonts.body, fontSize: 12.5, marginTop: 1 },

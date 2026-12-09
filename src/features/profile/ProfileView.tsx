@@ -418,16 +418,15 @@ export function ProfileView({ userId, isMe }: ProfileViewProps) {
         <View style={styles.tabBody}>
           {(portfolio ?? []).length > 1 ? (
             <View style={[styles.sphereCard, { backgroundColor: colors.surface2 }]}>
-              <Text style={[styles.cardTitle, { color: colors.ink, alignSelf: 'flex-start' }]}>
-                Skill sphere
-                <Text style={{ color: colors.muted, fontFamily: fonts.body }}> · {(portfolio ?? []).length} skills</Text>
-              </Text>
+              <View style={[styles.heatHead, styles.sphereHead]}>
+                <Text style={[styles.cardTitle, { color: colors.ink }]}>Skill sphere</Text>
+                <Text style={[styles.heatMeta, { color: colors.muted }]}>{(portfolio ?? []).length} skills</Text>
+              </View>
               <SphereImageGrid
                 images={sphereImages}
                 containerSize={290}
                 sphereRadius={114}
                 dragSensitivity={0.75}
-                baseImageScale={0.15}
                 autoRotate
                 autoRotateSpeed={0.22}
                 showLabels
@@ -517,7 +516,7 @@ const styles = StyleSheet.create({
   statValue: { fontFamily: fonts.numHeavy, fontSize: 32, lineHeight: 34, fontVariant: ['tabular-nums'] },
   statLabel: { fontFamily: fonts.bodyMedium, fontSize: 12.5 },
   identity: { flex: 1, minWidth: 0, gap: 5 },
-  name: { fontFamily: fonts.displayHeavy, fontSize: 28, lineHeight: 32, letterSpacing: -0.9 },
+  name: { fontFamily: fonts.displayHeavy, fontSize: 28, lineHeight: 32, letterSpacing: -0.1 },
   classRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   classTitle: { fontFamily: fonts.bodyBold, fontSize: 13.5 },
   bio: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, marginTop: 14 },
@@ -554,6 +553,7 @@ const styles = StyleSheet.create({
   },
   tabBody: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
   sphereCard: { borderRadius: 18, padding: 16, alignItems: 'center', overflow: 'hidden' },
+  sphereHead: { alignSelf: 'stretch', marginBottom: 4 },
   cardTitle: { fontFamily: fonts.display, fontSize: 17, letterSpacing: -0.35 },
   heatHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 },
   heatMeta: { fontFamily: fonts.body, fontSize: 13 },

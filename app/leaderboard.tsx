@@ -150,6 +150,6 @@ export default function LeaderboardScreen() {
 
 const styles = StyleSheet.create({
   kicker: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.2 },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -1, marginTop: 2 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.15, marginTop: 2 },
   sub: { fontFamily: fonts.body, fontSize: 14.5, marginTop: 8, lineHeight: 21 },
 });

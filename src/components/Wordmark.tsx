@@ -63,5 +63,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   tile: { alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute' },
-  word: { fontFamily: fonts.displayHeavy },
+  word: { fontFamily: fonts.wordmark },
 });

@@ -148,7 +148,7 @@ export default function CelebrationScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
   savedIcon: { width: 68, height: 68, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 26, letterSpacing: -0.8 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 26 },
   content: { flexGrow: 1, justifyContent: 'center', paddingVertical: 32 },
   hero: { alignItems: 'center' },
   xpRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },

@@ -174,7 +174,7 @@ function ThreadCard({ thread }: { thread: FeedbackThread }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -1 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.15 },
   sub: { fontFamily: fonts.body, fontSize: 14.5, marginTop: 8, lineHeight: 21 },
   threadHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   name: { fontFamily: fonts.bodyBold, fontSize: 15 },

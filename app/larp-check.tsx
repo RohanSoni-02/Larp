@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   timerPillText: { color: '#fff', fontFamily: fonts.num, fontSize: 18, fontVariant: ['tabular-nums'] },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 },
   bolt: { width: 40, height: 40, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 32, lineHeight: 36, letterSpacing: -1.1 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 32, lineHeight: 36, letterSpacing: -0.2 },
   subtitle: { fontFamily: fonts.body, fontSize: 15.5, marginTop: 10, lineHeight: 22, letterSpacing: -0.1 },
   scheduleBtn: { alignSelf: 'flex-start', marginTop: 16 },
   stage: { borderRadius: 28, aspectRatio: 3 / 4, marginTop: 20, overflow: 'hidden' },

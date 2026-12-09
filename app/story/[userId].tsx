@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   skillPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 11, height: 28, backgroundColor: 'rgba(0,0,0,0.4)' },
   skillDot: { width: 8, height: 8, borderRadius: 4 },
   lcPillText: { color: '#FFFFFF', fontFamily: fonts.bodyBold, fontSize: 13 },
-  captionText: { color: '#fff', fontFamily: fonts.displayHeavy, fontSize: 28, lineHeight: 32, letterSpacing: -0.9 },
+  captionText: { color: '#fff', fontFamily: fonts.displayHeavy, fontSize: 28, lineHeight: 32, letterSpacing: -0.1 },
   node: { color: 'rgba(255,255,255,0.92)', fontFamily: fonts.bodyBold, fontSize: 15 },
   note: { color: 'rgba(255,255,255,0.88)', fontFamily: fonts.body, fontSize: 15, lineHeight: 21 },
 });

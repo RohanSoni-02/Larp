@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: 28, padding: 22, gap: 20 },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   cardIdentity: { flex: 1, minWidth: 0 },
-  cardName: { fontFamily: fonts.displayHeavy, fontSize: 23, letterSpacing: -0.7 },
+  cardName: { fontFamily: fonts.displayHeavy, fontSize: 23 },
   cardHandle: { fontFamily: fonts.body, fontSize: 14, marginTop: 2 },
   level: { alignItems: 'center' },
   levelNum: { fontFamily: fonts.numHeavy, fontSize: 40, lineHeight: 40, fontVariant: ['tabular-nums'] },

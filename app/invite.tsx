@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   kicker: { fontFamily: fonts.bodyBold, fontSize: 12.5, letterSpacing: 1.4 },
   hero: { alignItems: 'center', marginTop: 16, paddingVertical: 28, borderRadius: 28 },
   friend: { width: 72, height: 72, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  name: { fontFamily: fonts.displayHeavy, fontSize: 25, letterSpacing: -0.8, marginTop: 12 },
+  name: { fontFamily: fonts.displayHeavy, fontSize: 25, marginTop: 12 },
   meta: { fontFamily: fonts.body, fontSize: 14, marginTop: 2 },
   skill: { alignSelf: 'stretch', borderRadius: 16, padding: 14, marginTop: 18, marginHorizontal: 4 },
   skillLabel: { fontFamily: fonts.bodyBold, fontSize: 14, letterSpacing: -0.15 },

@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
   banner: { borderRadius: 24, padding: 18, gap: 14 },
   bannerHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bannerIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  bannerTitle: { fontFamily: fonts.displayHeavy, fontSize: 20, lineHeight: 24, letterSpacing: -0.55 },
+  bannerTitle: { fontFamily: fonts.displayHeavy, fontSize: 20, lineHeight: 24 },
   bannerMeta: { fontFamily: fonts.bodyMedium, fontSize: 13, marginTop: 1 },
   bannerTimer: {
     flexDirection: 'row',

@@ -14,9 +14,9 @@ import { fonts, useTheme } from '@/src/theme';
 import { springs } from '@/src/theme/motion';
 
 const PILLARS: { icon: AppIconName; title: string; body: string }[] = [
-  { icon: 'camera', title: 'Proof', body: 'Sessions make practice verifiable: time, photos, short clips.' },
-  { icon: 'trending', title: 'Progress', body: 'Hours, streaks and skill trees make invisible progress visible.' },
-  { icon: 'people', title: 'People', body: 'A community that actually understands your craft.' },
+  { icon: 'camera', title: 'Proof', body: 'Sessions make practice verifiable: time, photos, short\u00A0clips.' },
+  { icon: 'trending', title: 'Progress', body: 'Hours, streaks and skill trees make invisible progress\u00A0visible.' },
+  { icon: 'people', title: 'People', body: 'A community that actually understands your\u00A0craft.' },
 ];
 
 const CARD_W = 132;
@@ -118,7 +118,8 @@ export default function WelcomeScreen() {
           Everyone starts{'\n'}out larping.
         </Text>
         <Text style={[styles.lede, { color: colors.muted }]}>
-          This is where you stop pretending. A Strava for skills: log practice, prove it, watch the hours add up.
+          <Text style={[styles.ledeLead, { color: colors.ink }]}>This is where you stop pretending.</Text> A&nbsp;Strava
+          for skills: log practice, prove it, watch the hours add&nbsp;up.
         </Text>
       </Appear>
 
@@ -148,7 +149,7 @@ export default function WelcomeScreen() {
         <Button title="Start larping" size="lg" onPress={() => router.push('/sign-up')} />
         <Button title="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
         <Text style={[styles.fine, { color: colors.subtle }]}>
-          Piano, pottery, pen spinning. If you can practise it, you can larp it.
+          Piano, pottery, pen spinning. If you can practise it, you can&nbsp;larp&nbsp;it.
         </Text>
       </Appear>
     </Screen>
@@ -180,8 +181,9 @@ const styles = StyleSheet.create({
   cardNum: { color: '#FFFFFF', fontFamily: fonts.numHeavy, fontSize: 40, lineHeight: 40, fontVariant: ['tabular-nums'] },
   cardLanded: { color: '#FFFFFF', fontFamily: fonts.display, fontSize: 18, letterSpacing: -0.4 },
   cardUnit: { color: 'rgba(255,255,255,0.9)', fontFamily: fonts.bodyMedium, fontSize: 12, marginTop: 2 },
-  headline: { fontFamily: fonts.displayHeavy, fontSize: 38, lineHeight: 40, letterSpacing: -1.4 },
-  lede: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, letterSpacing: -0.15, marginTop: 12, maxWidth: 340 },
+  headline: { fontFamily: fonts.displayHeavy, fontSize: 40, lineHeight: 42, letterSpacing: -0.3 },
+  lede: { fontFamily: fonts.body, fontSize: 17, lineHeight: 24, letterSpacing: -0.1, marginTop: 14, maxWidth: 340 },
+  ledeLead: { fontFamily: fonts.bodyMedium },
   pillars: { marginTop: 24, gap: 14 },
   pillar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pillarIcon: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

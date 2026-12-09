@@ -252,7 +252,7 @@ function TimeStepper({ label, value, onShift }: { label: string; value: number; 
 const styles = StyleSheet.create({
   kickerRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.2 },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -1, marginTop: 6 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.15, marginTop: 6 },
   sub: { fontFamily: fonts.body, fontSize: 14.5, marginTop: 8, lineHeight: 21 },
   switchRow: { flexDirection: 'row', alignItems: 'center', marginTop: 18 },
   rowTitle: { fontFamily: fonts.bodyBold, fontSize: 15 },

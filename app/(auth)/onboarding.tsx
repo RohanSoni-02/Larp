@@ -21,8 +21,7 @@ import { useSkillGroups } from '@/src/features/skills/hooks';
 import { buildCatalogSphereImages } from '@/src/features/skills/skillImages';
 import { deviceTimezone } from '@/src/lib/timezone';
 import { useInviteStore } from '@/src/stores/invite';
-import { useOnboardingStore } from '@/src/stores/onboarding';
-import { fonts, GUTTER, useTheme } from '@/src/theme';
+import { useOnboardingStore } from '@/src/stores/onboarding';import { fonts, GUTTER, useTheme } from '@/src/theme';
 
 const STEPS = ['Your name', 'Your skills', 'Your people', 'Your reminder'] as const;
 
@@ -34,7 +33,7 @@ const REMINDER_OPTIONS = [
 ] as const;
 
 export default function OnboardingScreen() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { session } = useSession();
   const userId = session?.user?.id;
   const { data: profile } = useMyProfile(userId);
@@ -193,7 +192,7 @@ export default function OnboardingScreen() {
         <View style={styles.step}>
           <Text style={[styles.title, { color: colors.ink }]}>What are you learning?</Text>
           <Text style={[styles.body, { color: colors.muted }]}>
-            Pick at least one — or spin the 3D skill sphere to explore multiple skills.
+            Pick at least one. Tap a photo on the sphere or a skill below.
           </Text>
           {onboardingSphereImages.length > 0 ? (
             <Card style={{ alignItems: 'center', overflow: 'hidden' }}>
@@ -202,11 +201,11 @@ export default function OnboardingScreen() {
                 containerSize={280}
                 sphereRadius={110}
                 dragSensitivity={0.75}
-                baseImageScale={0.15}
                 autoRotate
                 autoRotateSpeed={0.22}
                 showLabels
                 selectedSkillId={store.selectedSkillIds[store.selectedSkillIds.length - 1] ?? null}
+                backdropColor={isDark ? colors.surface : colors.surface2}
               />
             </Card>
           ) : null}
@@ -308,7 +307,7 @@ const styles = StyleSheet.create({
   inviteBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, padding: 14, marginBottom: 18 },
   inviteText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 14, lineHeight: 19 },
   step: { gap: 14 },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 32, lineHeight: 36, letterSpacing: -1.1 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 32, lineHeight: 36, letterSpacing: -0.2 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   group: { gap: 8 },
   groupLabel: { fontFamily: fonts.bodyBold, fontSize: 14, letterSpacing: -0.15 },

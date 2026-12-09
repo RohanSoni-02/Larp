@@ -152,7 +152,7 @@ LeaderboardCard.displayName = "LeaderboardCard"
 const styles = StyleSheet.create({
   headerRow: { marginBottom: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   titleBlock: { gap: 3, flexShrink: 1 },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 22, lineHeight: 26, letterSpacing: -0.7 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 22, lineHeight: 26 },
   dateRangeRow: { flexDirection: "row", alignItems: "center", gap: 5 },
   dateText: { fontFamily: fonts.body, fontSize: 12.5 },
   runGroup: { flexDirection: "row", alignItems: "center", borderRadius: 999, padding: 3, gap: 2 },

@@ -137,7 +137,7 @@ export default function AskMentorScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -1, marginTop: 4 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.15, marginTop: 4 },
   sub: { fontFamily: fonts.body, fontSize: 14.5, marginTop: 8, lineHeight: 21 },
   mentor: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, borderWidth: 1.5 },
   name: { fontFamily: fonts.bodyBold, fontSize: 15 },

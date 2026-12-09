@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   total: { color: '#ffffff99', fontFamily: fonts.body, fontSize: 14, marginTop: 6, textAlign: 'center' },
   next: { color: '#ffffffcc', fontFamily: fonts.bodyBold, fontSize: 15, marginTop: 22 },
   proof: { color: '#4ADE80', fontFamily: fonts.bodyBold, fontSize: 13.5, marginTop: 10 },
-  big: { color: '#fff', fontFamily: fonts.displayHeavy, fontSize: 26, letterSpacing: -0.7, textAlign: 'center' },
+  big: { color: '#fff', fontFamily: fonts.displayHeavy, fontSize: 26, textAlign: 'center' },
   bottom: { gap: 10 },
   primary: { flexDirection: 'row', gap: 8, backgroundColor: ACCENT, borderRadius: 999, height: 60, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: '#fff', fontFamily: fonts.bodyBold, fontSize: 17, letterSpacing: -0.2 },

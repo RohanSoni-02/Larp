@@ -144,31 +144,29 @@ export default function ExploreScreen() {
         <View style={styles.pad}>
           <View style={[styles.sphereCard, { backgroundColor: colors.surface2 }]}>
             <View style={styles.sphereHead}>
-              <View style={{ flex: 1 }}>
+              <View style={styles.sphereTitleRow}>
                 <Text style={[styles.sphereTitle, { color: colors.ink }]}>Skill universe</Text>
-                <Text style={[styles.sphereSub, { color: colors.muted }]}>
-                  {(skills ?? []).length} skills · drag to spin, tap to filter
-                </Text>
+                {filterName ? (
+                  <Pressable
+                    onPress={() => setSkillFilter(null)}
+                    hitSlop={8}
+                    style={[styles.filterPill, { backgroundColor: colors.ink }]}
+                    accessibilityLabel={`Clear ${filterName} filter`}
+                  >
+                    <Text style={[styles.filterPillText, { color: colors.bg }]} numberOfLines={1}>
+                      {filterName}
+                    </Text>
+                    <Icon name="close" size={10} color={colors.bg} weight="bold" />
+                  </Pressable>
+                ) : null}
               </View>
-              {filterName ? (
-                <Pressable
-                  onPress={() => setSkillFilter(null)}
-                  style={[styles.filterPill, { backgroundColor: colors.ink }]}
-                  accessibilityLabel={`Clear ${filterName} filter`}
-                >
-                  <Text style={[styles.filterPillText, { color: colors.bg }]} numberOfLines={1}>
-                    {filterName}
-                  </Text>
-                  <Icon name="close" size={10} color={colors.bg} weight="bold" />
-                </Pressable>
-              ) : null}
+              <Text style={[styles.sphereSub, { color: colors.muted }]}>Drag to spin, tap a skill to filter</Text>
             </View>
             <SphereImageGrid
               images={exploreSphereImages}
               containerSize={280}
               sphereRadius={110}
               dragSensitivity={0.75}
-              baseImageScale={0.15}
               autoRotate
               autoRotateSpeed={0.22}
               selectedSkillId={skillFilter}
@@ -275,9 +273,10 @@ const styles = StyleSheet.create({
   userName: { fontFamily: fonts.bodyBold, fontSize: 15, letterSpacing: -0.2 },
   userSub: { fontFamily: fonts.body, fontSize: 13.5, marginTop: 1 },
   sphereCard: { borderRadius: 20, paddingTop: 14, paddingHorizontal: 16, alignItems: 'center', overflow: 'hidden', marginBottom: 16 },
-  sphereHead: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch' },
+  sphereHead: { alignSelf: 'stretch' },
+  sphereTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 28 },
   sphereTitle: { fontFamily: fonts.display, fontSize: 17, letterSpacing: -0.35 },
-  sphereSub: { fontFamily: fonts.body, fontSize: 13, marginTop: 2 },
+  sphereSub: { fontFamily: fonts.body, fontSize: 13 },
   filterPill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 28, borderRadius: 999, paddingHorizontal: 11, maxWidth: 150 },
   filterPillText: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
   masonry: { flexDirection: 'row', gap: 4, paddingHorizontal: 4 },

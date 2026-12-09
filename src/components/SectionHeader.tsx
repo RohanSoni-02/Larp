@@ -37,7 +37,7 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction, action }
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   text: { flex: 1 },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 22, lineHeight: 26, letterSpacing: -0.7 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 22, lineHeight: 26 },
   subtitle: { fontFamily: fonts.body, fontSize: 13.5, marginTop: 3, letterSpacing: -0.05 },
   action: { fontFamily: fonts.bodyBold, fontSize: 14, letterSpacing: -0.15, paddingBottom: 1 },
 });

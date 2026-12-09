@@ -402,7 +402,7 @@ function ProofThumb({ media }: { media: Proof }) {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.displayHeavy, fontSize: 34, lineHeight: 38, letterSpacing: -1.1 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 34, lineHeight: 38, letterSpacing: -0.25 },
   label: { fontFamily: fonts.body, fontSize: 14, marginTop: 4 },
   chips: { marginTop: 12, marginHorizontal: -GUTTER, paddingHorizontal: GUTTER, flexGrow: 0 },
   timerCard: { marginTop: 18, alignItems: 'center', paddingVertical: 28, borderRadius: 28 },
@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
   blockNow: { fontFamily: fonts.bodyBold, fontSize: 14, marginBottom: 4 },
   blocks: { flexDirection: 'row', gap: 6, alignSelf: 'stretch', marginTop: 16 },
   blockLabel: { fontFamily: fonts.body, fontSize: 11.5, marginTop: 4, textAlign: 'center' },
-  clock: { fontFamily: fonts.numHeavy, fontSize: 104, fontVariant: ['tabular-nums'], lineHeight: 104, letterSpacing: -1 },
+  clock: { fontFamily: fonts.numHeavy, fontSize: 104, fontVariant: ['tabular-nums'], lineHeight: 104 },
   clockHint: { fontFamily: fonts.body, fontSize: 14, marginTop: 4 },
   timerButtons: { alignSelf: 'stretch', alignItems: 'center', marginTop: 20 },
   timerMain: { width: 200 },

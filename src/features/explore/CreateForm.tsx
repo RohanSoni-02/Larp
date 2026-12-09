@@ -139,7 +139,7 @@ export function WhenPicker({ value, onChange }: { value: Date; onChange: (next: 
 const styles = StyleSheet.create({
   intro: { marginTop: 4, marginBottom: 18 },
   kicker: { fontFamily: fonts.bodyBold, fontSize: 12, letterSpacing: 1.2, marginBottom: 4 },
-  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -1 },
+  title: { fontFamily: fonts.displayHeavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.15 },
   body: { fontFamily: fonts.body, fontSize: 14.5, marginTop: 8, lineHeight: 21 },
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, marginBottom: 8, letterSpacing: -0.05 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 18 },

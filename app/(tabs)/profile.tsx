@@ -146,5 +146,5 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  handle: { fontFamily: fonts.displayHeavy, fontSize: 22, letterSpacing: -0.6 },
+  handle: { fontFamily: fonts.displayHeavy, fontSize: 22 },
 });
