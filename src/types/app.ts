@@ -13,6 +13,8 @@ export type Profile = {
   timezone: string;
   reminder_time: string | null;
   onboarded_at: string | null;
+  /** First time the app tour was shown; null means it's still due. */
+  toured_at: string | null;
   xp_total: number;
   larper_level: number;
   class_title: string | null;

@@ -109,6 +109,14 @@ export async function completeOnboarding(input: OnboardingInput): Promise<void> 
   }
 }
 
+export async function markTourSeen(userId: string): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ toured_at: new Date().toISOString() })
+    .eq('id', userId);
+  if (error) throw error;
+}
+
 /* ─── profile page data ─── */
 
 export async function getProfileByHandle(handle: string): Promise<Profile | null> {

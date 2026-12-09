@@ -966,6 +966,7 @@ export type Database = {
           reminder_time: string | null;
           show_on_leaderboards: boolean;
           timezone: string;
+          toured_at: string | null;
           xp_total: number;
         };
         ComputedFields: never;
@@ -984,6 +985,7 @@ export type Database = {
           reminder_time?: string | null;
           show_on_leaderboards?: boolean;
           timezone?: string;
+          toured_at?: string | null;
           xp_total?: number;
         };
         Update: {
@@ -1001,6 +1003,7 @@ export type Database = {
           reminder_time?: string | null;
           show_on_leaderboards?: boolean;
           timezone?: string;
+          toured_at?: string | null;
           xp_total?: number;
         };
         Relationships: [];

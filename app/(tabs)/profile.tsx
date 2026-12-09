@@ -16,6 +16,7 @@ import { useTriggerLarpCheck } from '@/src/features/larpcheck/hooks';
 import { useFeedbackThreads } from '@/src/features/mentorship/hooks';
 import { useMyProfile } from '@/src/features/profile/hooks';
 import { ProfileView } from '@/src/features/profile/ProfileView';
+import { useTourStore } from '@/src/stores/tour';
 import { fonts, useTheme } from '@/src/theme';
 
 export default function ProfileScreen() {
@@ -27,6 +28,7 @@ export default function ProfileScreen() {
   const triggerLarpCheck = useTriggerLarpCheck();
   const setShowOnBoards = useSetShowOnLeaderboards();
   const [menuOpen, setMenuOpen] = useState(false);
+  const startTour = useTourStore((s) => s.start);
 
   const pendingInbox = (threads ?? []).filter((t) => t.direction === 'inbox' && t.status === 'pending').length;
 
@@ -105,6 +107,13 @@ export default function ProfileScreen() {
               onPress={() =>
                 profile && void shareText(inviteMessage(profile.display_name, profile.handle))
               }
+            />
+            <ListRow
+              icon="info"
+              title="Take the tour"
+              subtitle="A quick look at where everything lives"
+              // The tour draws under modals, so it waits for the sheet to finish closing.
+              onPress={() => go(() => setTimeout(startTour, 350))}
             />
           </ListGroup>
 

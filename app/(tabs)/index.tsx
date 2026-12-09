@@ -29,6 +29,7 @@ import { usePortfolio } from '@/src/features/trees/hooks';
 import { dayKey, formatClock, formatTime } from '@/src/lib/format';
 import { useNow } from '@/src/lib/useNow';
 import { levelFromXp } from '@/src/gamification/levels';
+import { TourAnchor } from '@/src/features/tour/TourAnchor';
 import { useUiStore } from '@/src/stores/ui';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
 import type { FeedPost, StoryGroup } from '@/src/types/app';
@@ -349,18 +350,21 @@ export default function HomeScreen() {
                 <Text style={[styles.levelPillLabel, { color: colors.muted }]}>LV</Text>
                 <Text style={[styles.levelPillText, { color: colors.ink }]}>{level.level}</Text>
               </View>
-              <IconButton
-                name="chat"
-                onPress={() => router.push('/messages')}
-                accessibilityLabel={`Messages${unreadChats ? `, ${unreadChats} unread` : ''}`}
-                badge={unreadChats}
-              />
-              <IconButton
-                name="bell"
-                onPress={() => router.push('/activity')}
-                accessibilityLabel={`Activity${unread ? `, ${unread} new` : ''}`}
-                badge={unread ?? 0}
-              />
+              <View style={styles.inboxActions}>
+                <TourAnchor id="home-actions" />
+                <IconButton
+                  name="chat"
+                  onPress={() => router.push('/messages')}
+                  accessibilityLabel={`Messages${unreadChats ? `, ${unreadChats} unread` : ''}`}
+                  badge={unreadChats}
+                />
+                <IconButton
+                  name="bell"
+                  onPress={() => router.push('/activity')}
+                  accessibilityLabel={`Activity${unread ? `, ${unread} new` : ''}`}
+                  badge={unread ?? 0}
+                />
+              </View>
             </>
           }
         />
@@ -418,6 +422,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  inboxActions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   lcPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, height: 28, marginRight: 4 },
   lcPillText: { fontFamily: fonts.num, fontSize: 16, fontVariant: ['tabular-nums'] },
   levelPill: {

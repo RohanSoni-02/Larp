@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { isSupabaseConfigured } from '@/src/lib/env';
+import type { Profile } from '@/src/types/app';
 
 import {
   castVouch,
@@ -14,6 +15,7 @@ import {
   getProfileStats,
   getSuggestedPeople,
   getVouches,
+  markTourSeen,
   removeVouch,
   updateProfile,
   type OnboardingInput,
@@ -97,6 +99,19 @@ export function useCompleteOnboarding() {
     mutationFn: (input: OnboardingInput) => completeOnboarding(input),
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: ['profile', input.userId] });
+    },
+  });
+}
+
+/** Stamps `toured_at` in the cache first, so the tour can't re-trigger while the write is in flight. */
+export function useMarkTourSeen() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => markTourSeen(userId),
+    onMutate: (userId) => {
+      queryClient.setQueryData<Profile | null>(['profile', userId], (prev) =>
+        prev ? { ...prev, toured_at: new Date().toISOString() } : prev,
+      );
     },
   });
 }

@@ -5,6 +5,8 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSeque
 
 import { Icon } from '@/src/components/Icon';
 import { PressableScale } from '@/src/components/PressableScale';
+import type { TourTargetId } from '@/src/features/tour/steps';
+import { TourAnchor } from '@/src/features/tour/TourAnchor';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
 import { springs } from '@/src/theme/motion';
 
@@ -96,6 +98,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
               accessibilityLabel={label}
               style={styles.item}
             >
+              <TourAnchor id={`tab:${route.name}` as TourTargetId} />
               <TabIcon focused={focused}>{options.tabBarIcon?.({ focused, color: tint, size: 22 })}</TabIcon>
               <Text
                 numberOfLines={1}
@@ -118,6 +121,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           hitSlop={4}
           style={[styles.start, { backgroundColor: colors.accent }, !isDark && [styles.startLift, { shadowColor: colors.accent }]]}
         >
+          <TourAnchor id="start" />
           <Icon name="play" size={22} color={colors.accentInk} />
         </PressableScale>
       ) : null}
