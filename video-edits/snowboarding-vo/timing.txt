@@ -1,0 +1,33 @@
+# Voiceover placement (seconds on the video clock). tempo = speed-up applied to that line.
+# Voice: Adrian Vale - Cinematic Narrator (ElevenLabs eleven_v4). 48 kHz mono 24-bit.
+01 planned  0.40 placed  0.40- 3.01 limit  3.20 tempo 1.00  You know that guy who talks like he's sponsored?
+02 planned  3.60 placed  3.60- 4.65 limit  4.70 tempo 1.09  Basically pro.
+03 planned  4.90 placed  4.90- 6.28 limit  6.30 tempo 1.25  Rides switch. Allegedly.
+04 planned  6.60 placed  6.60- 7.86 limit  7.90 tempo 1.02  Lands everything.
+05 planned  9.10 placed  9.10-10.84 limit 10.85 tempo 1.03  Sorry chat, it's all larping.
+06 planned 11.10 placed 11.10-13.81 limit 13.90 tempo 1.00  But fake it long enough, and it stops being fake.
+07 planned 14.10 placed 14.10-14.65 limit 14.90 tempo 1.00  Want proof?
+08 planned 15.15 placed 14.93-16.55 limit 16.55 tempo 1.25  Ask any snowboarder which runs he rides.
+09 planned 16.80 placed 16.80-18.85 limit 18.85 tempo 1.00  Black diamonds. Every weekend.
+10 planned 19.85 placed 19.85-21.51 limit 21.55 tempo 1.12  Yeah bro, I ride black runs.
+11 planned 21.85 placed 21.85-22.34 limit 22.35 tempo 1.02  Cap.
+12 planned 22.50 placed 22.50-23.30 limit 23.55 tempo 1.00  He's larping.
+13 planned 23.80 placed 23.80-24.80 limit 24.85 tempo 1.00  That's the bunny hill.
+14 planned 24.95 placed 24.95-25.54 limit 25.60 tempo 1.08  Sitting down.
+15 planned 25.85 placed 25.85-27.56 limit 27.60 tempo 1.15  But hey, everyone starts out larping.
+16 planned 27.80 placed 27.73-28.95 limit 28.95 tempo 1.25  Introducing larper.
+17 planned 29.05 placed 29.05-30.56 limit 30.60 tempo 1.08  Not listed? Build your own tree.
+18 planned 30.85 placed 30.85-33.53 limit 33.55 tempo 1.25  Every session gets logged. Receipts, not vibes.
+19 planned 33.85 placed 33.85-36.37 limit 36.55 tempo 1.00  Film it, and catch every skid in slow-mo.
+20 planned 36.85 placed 36.85-39.50 limit 39.55 tempo 1.06  Then, out of nowhere, it pings you. Prove it. Right now.
+21 planned 39.85 placed 39.85-42.53 limit 42.55 tempo 1.00  Real riders hype you up. Not just your mom.
+22 planned 42.85 placed 42.85-45.45 limit 45.55 tempo 1.00  Stuck? Someone further along shows you the fix.
+23 planned 45.85 placed 45.85-47.76 limit 48.55 tempo 1.00  Ride with other learners, live.
+24 planned 48.85 placed 48.85-51.22 limit 51.55 tempo 1.00  Or meet up on the mountain. Bring proof.
+25 planned 51.85 placed 51.85-54.33 limit 54.55 tempo 1.00  Keep showing up, and watch your streak fill in.
+26 planned 54.85 placed 54.85-57.47 limit 57.55 tempo 1.00  Then one day, a blue run. No stops.
+27 planned 57.85 placed 57.85-60.27 limit 60.55 tempo 1.00  Then the black run. For real this time.
+28 planned 61.90 placed 61.90-63.48 limit 63.55 tempo 1.00  And this time? No cap.
+29 planned 63.85 placed 63.85-64.40 limit 64.40 tempo 1.05  Larper.
+30 planned 64.60 placed 64.60-65.74 limit 65.90 tempo 1.00  Fake it till you make it.
+31 planned 66.10 placed 66.10-67.16 limit 67.20 tempo 1.00  We'll track the making.
