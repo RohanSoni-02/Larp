@@ -1,0 +1,33 @@
+# Piano reel voiceover placement (video clock, seconds). tempo = speed-up on that line.
+# Voice: Adrian Vale - Cinematic Narrator (ElevenLabs eleven_v4). 48 kHz mono 24-bit.
+01 planned  0.30 placed  0.30- 2.60 limit  2.60 tempo 1.06  You know that guy who says he plays piano?
+02 planned  2.90 placed  2.86- 4.00 limit  4.00 tempo 1.25  Basically a prodigy.
+03 planned  4.30 placed  4.30- 5.55 limit  5.60 tempo 1.20  Self-taught. Allegedly.
+04 planned  5.90 placed  5.90- 6.80 limit  7.20 tempo 1.00  Plays by ear.
+05 planned  8.50 placed  8.50-10.18 limit 10.25 tempo 1.07  Sorry chat, it's all larping.
+06 planned 10.50 placed 10.50-12.98 limit 13.30 tempo 1.00  But fake it long enough, and it stops being fake.
+07 planned 13.50 placed 13.50-14.04 limit 14.30 tempo 1.00  Want proof?
+08 planned 14.50 placed 14.50-16.56 limit 16.60 tempo 1.11  Ask anyone who knows one Beethoven song.
+09 planned 17.20 placed 17.20-18.41 limit 18.60 tempo 1.00  Concert pianist.
+10 planned 19.20 placed 19.20-20.75 limit 20.80 tempo 1.07  Basically Carnegie Hall.
+11 planned 23.40 placed 23.40-23.87 limit 23.90 tempo 1.00  Cap.
+12 planned 24.00 placed 24.00-24.68 limit 25.05 tempo 1.00  He's larping.
+13 planned 25.30 placed 25.30-26.13 limit 26.20 tempo 1.06  That's Chopsticks.
+14 planned 26.30 placed 26.30-27.04 limit 27.10 tempo 1.19  With two fingers.
+15 planned 27.35 placed 27.35-29.05 limit 29.10 tempo 1.10  But hey, everyone starts out larping.
+16 planned 29.30 placed 29.27-30.17 limit 30.40 tempo 1.25  Introducing larper.
+17 planned 30.50 placed 30.27-32.05 limit 32.05 tempo 1.25  Pick piano. It maps every step.
+18 planned 32.35 placed 32.35-35.01 limit 35.05 tempo 1.17  Every practice gets logged. Receipts, not vibes.
+19 planned 35.35 placed 35.35-38.00 limit 38.05 tempo 1.14  Film it, and relive every wrong note in slow-mo.
+20 planned 38.35 placed 38.35-41.00 limit 41.05 tempo 1.10  Then, out of nowhere, it pings you. Prove it. Right now.
+21 planned 41.35 placed 41.35-43.99 limit 44.05 tempo 1.00  Real pianists hype you up. Not just your mom.
+22 planned 44.35 placed 44.35-46.91 limit 47.05 tempo 1.00  Stuck? Someone further along shows you the fix.
+23 planned 47.35 placed 47.35-49.27 limit 50.05 tempo 1.00  Practice live with other learners.
+24 planned 50.35 placed 50.35-52.56 limit 53.05 tempo 1.00  Or meet up in person. Bring proof.
+25 planned 53.35 placed 53.35-55.80 limit 56.05 tempo 1.00  Keep showing up, and watch your streak fill in.
+26 planned 56.35 placed 56.25-59.05 limit 59.05 tempo 1.25  Then one day, actual Beethoven. Fur Elise. Both hands.
+27 planned 59.35 placed 59.35-61.96 limit 62.00 tempo 1.05  A hundred hours. Every node. Vouched for.
+28 planned 63.45 placed 63.45-64.94 limit 65.05 tempo 1.00  And this time? No cap.
+29 planned 65.35 placed 65.35-65.85 limit 65.90 tempo 1.04  Larper.
+30 planned 66.10 placed 66.10-67.17 limit 67.40 tempo 1.00  Fake it till you make it.
+31 planned 67.60 placed 67.60-68.69 limit 68.70 tempo 1.00  We'll track the making.
