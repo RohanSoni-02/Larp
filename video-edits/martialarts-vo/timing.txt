@@ -1,0 +1,31 @@
+# Martial arts reel voiceover placement (video clock, seconds). tempo = speed-up on that line.
+# Voice: Adrian Vale - Cinematic Narrator (ElevenLabs eleven_v4). 48 kHz mono 24-bit.
+01 planned  0.40 placed  0.40- 2.54 limit  2.90 tempo 1.00  You know that guy who says he's trained?
+02 planned  3.10 placed  3.10- 5.32 limit  5.90 tempo 1.00  Says his hands are registered weapons.
+03 planned  6.80 placed  6.80- 8.00 limit  8.40 tempo 1.00  Never lost a fight.
+04 planned  8.60 placed  8.60- 9.30 limit 10.40 tempo 1.00  Allegedly.
+05 planned 11.45 placed 11.45-13.20 limit 13.30 tempo 1.00  Sorry chat, it's all larping.
+06 planned 13.55 placed 13.55-15.94 limit 16.40 tempo 1.02  But fake it long enough, and it stops being fake.
+07 planned 16.55 placed 16.09-17.85 limit 17.85 tempo 1.25  Ask anyone who's seen one Bruce Lee movie...
+08 planned 20.65 placed 20.65-21.30 limit 21.35 tempo 1.04  ...if they train.
+09 planned 23.95 placed 23.95-25.61 limit 25.80 tempo 1.00  Yeah bro, I'm a black belt.
+10 planned 26.15 placed 26.15-26.61 limit 26.65 tempo 1.00  Cap.
+11 planned 26.80 placed 26.80-27.49 limit 27.80 tempo 1.00  He's larping.
+12 planned 27.95 placed 27.95-29.68 limit 29.70 tempo 1.00  White belt. Missed the bag.
+13 planned 29.95 placed 29.95-31.74 limit 31.75 tempo 1.01  But hey, everyone starts out larping.
+14 planned 31.95 placed 31.95-34.74 limit 34.75 tempo 1.08  Introducing larper. Pick a tree and climb it.
+15 planned 34.95 placed 34.95-37.73 limit 37.75 tempo 1.11  Every session gets logged. Receipts, not vibes.
+16 planned 37.95 placed 37.95-40.72 limit 40.75 tempo 1.00  Film it, and catch every sloppy kick in slow-mo.
+17 planned 40.95 placed 40.95-43.69 limit 43.75 tempo 1.03  Then, out of nowhere, it pings you. Prove it. Right now.
+18 planned 43.95 placed 43.95-46.57 limit 46.75 tempo 1.00  Real fighters hype you up. Not just your mom.
+19 planned 46.95 placed 46.95-48.50 limit 48.80 tempo 1.00  Train with a real master.
+20 planned 50.15 placed 50.15-51.77 limit 51.80 tempo 1.00  Like that, but less yelling.
+21 planned 52.00 placed 52.00-53.54 limit 53.80 tempo 1.00  Then you fight the boss.
+22 planned 56.95 placed 56.92-57.32 limit 57.30 tempo 1.25  !!  Verified.
+23 planned 57.65 placed 57.65-58.35 limit 58.35 tempo 1.00  Boss down.
+24 planned 58.50 placed 58.50-60.83 limit 61.30 tempo 1.00  Keep showing up, and watch your streak fill in.
+25 planned 61.50 placed 61.50-64.06 limit 64.30 tempo 1.00  Then one day, a black belt. For real this time.
+26 planned 65.65 placed 65.65-67.22 limit 67.30 tempo 1.00  And this time? No cap.
+27 planned 67.55 placed 67.55-68.10 limit 68.20 tempo 1.00  Larper.
+28 planned 68.40 placed 68.40-69.51 limit 69.70 tempo 1.00  Fake it till you make it.
+29 planned 69.90 placed 69.90-70.97 limit 71.10 tempo 1.00  We'll track the making.
