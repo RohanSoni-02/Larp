@@ -1,0 +1,27 @@
+larpr FPS reel v6 (revised script) voiceover: Adrian Vale (eleven_v4), 48 kHz, 73.00 s. Reused earlier audio; new read only for lines 01, 06, 18, 19.
+Silence windows verified silent.
+01 planned  0.10 placed  0.10- 2.01 limit  2.10 tempo 1.00  Ever met a guy who LARPs pre-game?
+02 planned  9.35 placed  9.35-10.66 limit 10.70 tempo 1.05  Then the game starts.
+03 planned 12.60 placed 12.60-14.35 limit 14.40 tempo 1.04  Two minutes in. Already tilted.
+04 planned 15.45 placed 15.45-17.25 limit 17.30 tempo 1.00  Sorry chat, it's all LARPing.
+05 planned 17.55 placed 17.55-20.17 limit 20.40 tempo 1.00  But fake it long enough, and it stops being fake.
+06 planned 21.55 placed 21.10-22.85 limit 22.85 tempo 1.25  Ask anyone what FPS they're cracked at.
+07 planned 27.05 placed 27.03-28.90 limit 28.90 tempo 1.25  Yeah bro, I'm cracked at FPS.
+08 planned 29.25 placed 29.25-29.69 limit 29.70 tempo 1.02  Cap.
+09 planned 29.85 placed 29.85-30.58 limit 30.90 tempo 1.00  He's LARPing.
+10 planned 31.10 placed 31.10-32.87 limit 32.90 tempo 1.00  Twelve percent. Zero for four.
+11 planned 33.05 placed 33.05-34.80 limit 34.85 tempo 1.10  But hey, everyone starts out LARPing.
+12 planned 35.05 placed 35.05-37.81 limit 37.85 tempo 1.23  Introducing LARPer. Pick a tree: aim, gunfights, tactics.
+13 planned 38.05 placed 38.05-40.85 limit 40.85 tempo 1.08  Every session gets logged. Receipts, not vibes.
+14 planned 41.05 placed 40.93-42.80 limit 42.80 tempo 1.25  Film it, and catch every overshoot in slow-mo.
+15 planned 44.05 placed 44.05-46.79 limit 46.85 tempo 1.02  Then, out of nowhere, it pings you. Prove it. Right now.
+16 planned 47.05 placed 47.05-49.51 limit 49.85 tempo 1.00  Real players hype you up. Not just your duo.
+17 planned 50.05 placed 50.05-52.32 limit 52.85 tempo 1.25  Stuck? A coach reviews your VOD and shows you the fix.
+18 planned 53.05 placed 52.40-54.70 limit 54.70 tempo 1.25  Then, weekly side quests. Real XP.
+19 planned 55.25 placed 55.20-55.90 limit 55.90 tempo 1.25  Quest complete.
+20 planned 60.10 placed 60.10-62.36 limit 62.85 tempo 1.00  Keep showing up, and watch your streak fill in.
+21 planned 63.05 placed 63.05-65.82 limit 65.85 tempo 1.03  Then one day? Actually cracked. For real this time.
+22 planned 67.25 placed 67.25-68.72 limit 68.80 tempo 1.00  And this time? No cap.
+23 planned 69.15 placed 69.15-69.73 limit 69.80 tempo 1.00  LARPer.
+24 planned 70.00 placed 70.00-71.08 limit 71.30 tempo 1.00  Fake it till you make it.
+25 planned 71.50 placed 71.50-72.55 limit 72.70 tempo 1.00  We'll track the making.
