@@ -281,6 +281,7 @@ export function PostCard({ post, meId }: { post: FeedPost; meId: string | undefi
           name="bookmark"
           size={21}
           filled={post.savedByMe}
+          disabled={toggleSave.isPending}
           onPress={() => toggleSave.mutate({ post, on: post.savedByMe })}
           accessibilityLabel={post.savedByMe ? 'Saved' : 'Save'}
         />

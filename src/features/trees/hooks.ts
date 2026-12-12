@@ -31,7 +31,7 @@ export function usePortfolio(userId: string | undefined) {
 export function useSkillTree(skillId: string | undefined) {
   const meId = useMeId();
   return useQuery({
-    queryKey: ['tree', skillId],
+    queryKey: ['tree', skillId, meId],
     enabled: isSupabaseConfigured && Boolean(meId && skillId),
     queryFn: () => api.getSkillTree(meId!, skillId!),
   });

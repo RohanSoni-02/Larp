@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Image,
   Platform,
@@ -17,6 +18,7 @@ import {
 
 import { Button } from '@/src/components/Button';
 import { Chip } from '@/src/components/Chip';
+import { EmptyState } from '@/src/components/EmptyState';
 import { NavAction, NavBar } from '@/src/components/Header';
 import { Icon } from '@/src/components/Icon';
 import { Screen } from '@/src/components/Screen';
@@ -24,11 +26,16 @@ import { SkillPhoto } from '@/src/components/SkillPhoto';
 import { ProgressBar } from '@/src/components/ProgressBar';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { useLogStandardAttempt, useStandards } from '@/src/features/explore/hooks';
+import type { SavedPractice } from '@/src/features/posts/api';
+import { useSavedPractice } from '@/src/features/posts/hooks';
 import { saveActiveSession } from '@/src/features/session/api';
+import { ContinuePractice } from '@/src/features/session/ContinuePractice';
+import { useLastPractice } from '@/src/features/session/lastPractice';
 import { pickProofFromLibrary, type Proof } from '@/src/features/session/proof';
-import { blockAt, planMinutes, PRESET_PLANS, type SessionPlan } from '@/src/features/templates/blocks';
+import { blockAt, planMinutes, practicePlan, PRESET_PLANS, type SessionPlan } from '@/src/features/templates/blocks';
 import { useMyTemplates } from '@/src/features/templates/hooks';
 import { useMyPortfolio, useSkillTree } from '@/src/features/trees/hooks';
+import { nextPracticeNode } from '@/src/features/trees/next';
 import { useUsableSkills } from '@/src/features/skills/hooks';
 import { formatClock } from '@/src/lib/format';
 import { queryClient } from '@/src/lib/queryClient';
@@ -37,6 +44,28 @@ import { elapsedSec, useSessionStore } from '@/src/stores/session';
 import { fonts, GUTTER, typography, useTheme } from '@/src/theme';
 
 export default function NewSessionScreen() {
+  const { savedId, savedKind } = useLocalSearchParams<{ savedId?: string; savedKind?: string }>();
+  if (savedId) return <SavedSetup id={savedId} kind={savedKind} />;
+  return <SessionEditor />;
+}
+
+function SavedSetup({ id, kind }: { id: string; kind?: string }) {
+  const { data, isLoading, isError, refetch } = useSavedPractice();
+  const source = data?.find((item) => item.id === id && item.kind === kind);
+  // Removing a bookmark while reviewing the original shouldn't close the timer.
+  const hasSession = useSessionStore((s) => !!s.active);
+  if (source || hasSession) return <SessionEditor source={source} />;
+  return (
+    <Screen header={<NavBar title="Saved practice" onBack={goBack} />}>
+      {isLoading ? <ActivityIndicator /> : (
+        <EmptyState icon="bookmark" title={isError ? 'Couldn’t load this save' : 'This save is no longer available'}
+          action={isError ? <Button title="Try again" onPress={() => void refetch()} /> : undefined} />
+      )}
+    </Screen>
+  );
+}
+
+function SessionEditor({ source }: { source?: SavedPractice }) {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{
     skillId?: string;
@@ -48,16 +77,19 @@ export default function NewSessionScreen() {
   const { session } = useSession();
   const meId = session?.user?.id;
   const { width } = useWindowDimensions();
-  const [draftSkill, setDraftSkill] = useState<string | null>(null);
-  const [draftNode, setDraftNode] = useState<string | null>(null);
+  const [draftSkill, setDraftSkill] = useState<string | null>(source?.skillId ?? null);
+  // Undefined means the suggested focus is untouched; null is an explicit free practice choice.
+  const [draftNode, setDraftNode] = useState<string | null>();
   const [draftNote, setDraftNote] = useState('');
 
   const { data: portfolio, isLoading: loadingPortfolio } = useMyPortfolio();
   const { data: catalog, isLoading: loadingCatalog } = useUsableSkills();
-  const skills = useMemo(
-    () => (loadingPortfolio ? [] : portfolio?.length ? portfolio.map((us) => us.skills).filter(Boolean) : (catalog ?? [])),
-    [loadingPortfolio, portfolio, catalog],
-  );
+  const skills = useMemo(() => {
+    if (loadingPortfolio) return [];
+    const choices = portfolio?.length ? portfolio.map((us) => us.skills).filter(Boolean) : (catalog ?? []);
+    const extra = source && catalog?.find((s) => s.id === source.skillId);
+    return extra && !choices.some((s) => s.id === extra.id) ? [extra, ...choices] : choices;
+  }, [loadingPortfolio, portfolio, catalog, source]);
 
   const store = useSessionStore();
   const active = store.active;
@@ -71,6 +103,7 @@ export default function NewSessionScreen() {
 
   // Start (or adopt) a session from route params.
   useEffect(() => {
+    if (source) return;
     if (!active && params.skillId) {
       store.begin({
         skillId: params.skillId,
@@ -108,8 +141,11 @@ export default function NewSessionScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const skillId = active?.skillId ?? draftSkill ?? params.skillId ?? skills[0]?.id ?? null;
-  const { data: tree } = useSkillTree(skillId ?? undefined);
+  const { data: last } = useLastPractice(active || params.skillId || source ? undefined : meId, draftSkill);
+  const recentSkill = skills.find((s) => s.id === last?.skill_id);
+  const skillId = active?.skillId ?? draftSkill ?? params.skillId ?? recentSkill?.id ?? skills[0]?.id ?? null;
+  const { data: tree, isLoading: loadingTree } = useSkillTree(skillId ?? undefined);
+  const saved = source?.skillId === skillId ? source : undefined;
   const selectableNodes = useMemo(
     () =>
       (tree?.branches ?? [])
@@ -117,9 +153,13 @@ export default function NewSessionScreen() {
         .filter((n) => n.state === 'available' || n.state === 'in_progress'),
     [tree],
   );
-  const nodeId = active ? active.nodeId : draftNode;
+  const suggestedNode = saved && (selectableNodes.find((n) => n.id === saved.nodeId) ?? nextPracticeNode(tree));
+  const nodeId = active ? active.nodeId : draftNode === undefined ? suggestedNode?.id : draftNode;
   const selectedNode = selectableNodes.find((n) => n.id === nodeId);
-  const selectNode = active ? store.setNode : setDraftNode;
+  const selectNode = active ? store.setNode : (id: string | null) => {
+    setDraftSkill(skillId);
+    setDraftNode(id);
+  };
 
   const running = Boolean(active?.runningSince);
   const elapsed = elapsedSec(active);
@@ -127,11 +167,13 @@ export default function NewSessionScreen() {
   const clockSize = Math.min(92, (width - 68) / (elapsed >= 3600 ? 4.3 : 2.8));
 
   function chooseSkill(id: string) {
-    if (id === skillId) return;
     if (!active) {
       setDraftSkill(id);
-      setDraftNode(null);
-    } else {
+      if (id !== skillId) {
+        setDraftNode(undefined);
+        if (savedPlan && pendingPlan === savedPlan) setPendingPlan(null);
+      }
+    } else if (id !== skillId) {
       Alert.alert(
         'Switch skills?',
         'Your time, plan, note and proof will move to the new skill. Any node, room or standard will be cleared.',
@@ -149,14 +191,29 @@ export default function NewSessionScreen() {
   const logAttempt = useLogStandardAttempt();
 
   const { data: savedTemplates } = useMyTemplates();
-  const [pendingPlan, setPendingPlan] = useState<SessionPlan | null>(null);
+  const [savedPlan] = useState(() => source ? practicePlan(source.minutes || 15) : null);
+  const [pendingPlan, setPendingPlan] = useState<SessionPlan | null>(savedPlan);
   const plan = active ? (active.plan ?? null) : pendingPlan;
+  const timedPlan = saved ? savedPlan : plan?.name === 'Timed practice' ? plan : null;
   const position = plan ? blockAt(plan, elapsed) : null;
 
-  const choosePlan = (next: SessionPlan | null) => {
+  const requestAlerts = (next: SessionPlan | null) => {
     if (next && Platform.OS !== 'web') void Notifications.requestPermissionsAsync().catch(() => undefined);
-    if (active) store.setPlan(next);
-    else setPendingPlan(next);
+  };
+  const choosePlan = (next: SessionPlan | null) => {
+    if (active) {
+      requestAlerts(next);
+      store.setPlan(next);
+    } else {
+      setDraftSkill(skillId);
+      setPendingPlan(next);
+    }
+  };
+
+  const begin = (targetPlan: SessionPlan | null, targetNode?: string | null) => {
+    if (!skillId || useSessionStore.getState().active) return;
+    requestAlerts(targetPlan);
+    store.begin({ skillId, plan: targetPlan, note: draftNote, nodeId: targetNode });
   };
 
   const uploadProof = async () => {
@@ -252,8 +309,9 @@ export default function NewSessionScreen() {
             title="Start session"
             icon="play"
             size="lg"
-            onPress={() => skillId && store.begin({ skillId, plan: pendingPlan, note: draftNote, nodeId: selectedNode?.id })}
-            disabled={!skillId || (!!draftNode && !selectedNode)}
+            onPress={() => begin(pendingPlan, selectedNode?.id)}
+            disabled={!skillId || (!!draftNode && !selectedNode) ||
+              (!!saved && (loadingTree || !skills.some((s) => s.id === skillId)))}
           />
         )
       }
@@ -301,6 +359,22 @@ export default function NewSessionScreen() {
           ) : null}
         </View>
         {active?.label ? <Text style={[styles.label, { color: colors.muted }]}>{active.label}</Text> : null}
+        {saved ? (
+          <Pressable accessibilityRole="button" style={[styles.reference, { backgroundColor: colors.accentSoft }]}
+            onPress={() => router.push({ pathname: '/post/[id]', params: { id: saved.id, kind: saved.kind } })}>
+            <Text style={[typography.subhead, { color: colors.accentStrong }]}>
+              View saved {saved.kind === 'session' ? 'session' : 'Larp Check'} · {saved.authorName}
+            </Text>
+            {saved.note || saved.nodeName || saved.label ? (
+              <Text style={[typography.callout, { color: colors.ink }]} numberOfLines={3}>
+                {saved.note || saved.nodeName || saved.label}
+              </Text>
+            ) : null}
+            {!loadingPortfolio && !loadingCatalog && !skills.some((s) => s.id === skillId) ? (
+              <Text style={[typography.callout, { color: colors.muted }]}>This skill is unavailable. Choose another below.</Text>
+            ) : null}
+          </Pressable>
+        ) : null}
         {active ? (
           <View style={styles.timerExtras}>
             <Button
@@ -337,6 +411,11 @@ export default function NewSessionScreen() {
           ) : null}
         </ScrollView>
 
+        {!active && !source && last && last.skill_id === skillId && tree && !pendingPlan && !draftNode ? (
+          <ContinuePractice last={last} tree={tree}
+            onStart={(minutes, id) => begin(practicePlan(minutes), id)} />
+        ) : null}
+
         {/* Plan / template */}
         <View style={styles.planHead}>
           <Text style={[styles.sectionLabel, { color: colors.ink, marginTop: 0 }]}>Session plan</Text>
@@ -351,6 +430,10 @@ export default function NewSessionScreen() {
           contentContainerStyle={styles.chipContent}
         >
           <Chip label="Free timer" selected={!plan} onPress={() => choosePlan(null)} />
+          {timedPlan ? (
+            <Chip label={`${timedPlan.name} · ${planMinutes(timedPlan)}m`}
+              selected={plan === timedPlan} onPress={() => choosePlan(timedPlan)} />
+          ) : null}
           {[...PRESET_PLANS, ...(savedTemplates ?? [])].map((p) => (
             <Chip
               key={'id' in p ? String(p.id) : p.name}
@@ -445,7 +528,7 @@ export default function NewSessionScreen() {
         <Text style={[styles.sectionLabel, { color: colors.ink }]}>Session note</Text>
         <TextInput
           value={active?.note ?? draftNote}
-          onChangeText={active ? store.setNote : setDraftNote}
+          onChangeText={active ? store.setNote : (text) => { setDraftSkill(skillId); setDraftNote(text); }}
           editable={!saving}
           placeholder={active ? 'What clicked? What needs another try?' : 'What do you want to work on?'}
           placeholderTextColor={colors.muted}
@@ -514,6 +597,7 @@ function ProofThumb({ media }: { media: Proof }) {
 }
 
 const styles = StyleSheet.create({
+  reference: { marginTop: 12, padding: 14, borderRadius: 16, gap: 5 },
   label: { ...typography.callout, marginTop: 8 },
   chips: { marginTop: 10, marginHorizontal: -GUTTER, flexGrow: 0 },
   chipContent: { gap: 8, paddingHorizontal: GUTTER },

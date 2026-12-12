@@ -16,6 +16,15 @@ export const PRESET_PLANS: SessionPlan[] = [
 
 export const planMinutes = (plan: SessionPlan): number => plan.blocks.reduce((sum, b) => sum + b.minutes, 0);
 
+/** Match a session's duration without carrying its elapsed time or exceeding the block limit. */
+export function practicePlan(minutes: number): SessionPlan {
+  const blocks: TemplateBlock[] = [];
+  for (let left = Math.max(1, Math.round(minutes)); left > 0; left -= 180) {
+    blocks.push({ label: 'Focus', minutes: Math.min(left, 180) });
+  }
+  return { name: 'Timed practice', blocks };
+}
+
 export type BlockPosition = {
   index: number;
   block: TemplateBlock;

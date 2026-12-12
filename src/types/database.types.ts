@@ -1214,6 +1214,7 @@ export type Database = {
       };
       saves: {
         Row: {
+          collection_name: string | null;
           created_at: string;
           larp_check_id: string | null;
           session_id: string | null;
@@ -1221,12 +1222,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          collection_name?: string | null;
           created_at?: string;
           larp_check_id?: string | null;
           session_id?: string | null;
           user_id: string;
         };
         Update: {
+          collection_name?: string | null;
           created_at?: string;
           larp_check_id?: string | null;
           session_id?: string | null;

@@ -19,6 +19,7 @@ import { shareText } from '@/src/lib/share';
 import { useMyProfile } from '@/src/features/profile/hooks';
 import { buildPortfolioSphereImages } from '@/src/features/skills/skillImages';
 import { useMyPortfolio, useSkillTree } from '@/src/features/trees/hooks';
+import { nextPracticeNode } from '@/src/features/trees/next';
 import { BRANCH_COLORS, TreeSvg, useTreePalette } from '@/src/features/trees/TreeSvg';
 import { TIERS } from '@/src/gamification/constants';
 import { tierNeedNodes } from '@/src/gamification/tiers';
@@ -89,17 +90,7 @@ export default function TreesScreen() {
   const entry = portfolio?.find((item) => item.skill_id === selectedId);
   const { data: tree } = useSkillTree(selectedId ?? undefined);
 
-  // The node to work on next: one already under way, otherwise the first that is open.
-  const upNext = useMemo(() => {
-    const nodes = (tree?.branches ?? []).flatMap((b, bi) => b.nodes.map((n) => ({ ...n, branchName: b.name, branchSlot: bi })));
-    return (
-      nodes
-        .filter((n) => n.state === 'in_progress')
-        .sort((a, b) => b.sessionsLogged / b.sessionsToLand - a.sessionsLogged / a.sessionsToLand)[0] ??
-      nodes.find((n) => n.state === 'available') ??
-      null
-    );
-  }, [tree]);
+  const upNext = useMemo(() => nextPracticeNode(tree), [tree]);
 
   const sphereImages = useMemo(
     () =>

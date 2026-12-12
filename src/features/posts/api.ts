@@ -229,6 +229,57 @@ export async function getUserPosts(meId: string, userId: string): Promise<FeedPo
   ].sort((a, b) => (a.at < b.at ? 1 : -1));
 }
 
+export type SavedPractice = Pick<FeedPost,
+  'id' | 'kind' | 'skillId' | 'skillName' | 'skillSlug' | 'skillCategory' | 'minutes' |
+  'nodeName' | 'label' | 'authorHandle' | 'authorName' | 'note' | 'media'
+> & {
+  nodeId: string | null;
+  collection: string | null;
+};
+
+// Fetch bookmarks, not the time-limited feed. Keep only the preview fields;
+// PostgREST returns null for targets the viewer can no longer see.
+const SAVED_SELECT = `
+  *,
+  session:sessions (
+    id, skill_id, node_id, started_at, duration_sec, note, label, skill_nodes ( name ),
+    profiles!sessions_user_id_fkey ( handle, display_name ), skills ( name, slug, category ),
+    media ( storage_key, public_path, kind )
+  ),
+  check_post:larp_checks (
+    id, skill_id, posted_at,
+    profiles!larp_checks_user_id_fkey ( handle, display_name ), skills ( name, slug, category ),
+    work:media!larp_checks_work_media_id_fkey ( storage_key, public_path, kind )
+  )`;
+
+export async function getSavedPractice(meId: string): Promise<SavedPractice[]> {
+  const items: SavedPractice[] = [];
+  const pageSize = 100;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase.from('saves').select(SAVED_SELECT)
+      .eq('user_id', meId)
+      .order('created_at', { ascending: false })
+      .order('session_id').order('larp_check_id')
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    for (const row of data ?? []) {
+      if (!row.session && !row.check_post) continue;
+      const post = row.session ? mapSession(row.session, meId) : mapLarpCheck(row.check_post, meId);
+      items.push({ ...post, nodeId: row.session?.node_id ?? null, collection: row.collection_name ?? null });
+    }
+    if (!data || data.length < pageSize) return items;
+  }
+}
+
+export async function setCollection(meId: string, post: Pick<FeedPost, 'id' | 'kind'>, name: string | null) {
+  const target = post.kind === 'session' ? { session_id: post.id } : { larp_check_id: post.id };
+  const { error } = await supabase.from('saves')
+    .update({ collection_name: name?.trim() || null })
+    .match({ user_id: meId, ...target })
+    .select('collection_name').single();
+  if (error) throw error;
+}
+
 /* ─── social mutations ─── */
 
 export async function toggleKudo(

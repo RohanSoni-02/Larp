@@ -75,12 +75,15 @@ export default function ProfileScreen() {
             </View>
           }
           right={
-            <IconButton
-              name="menu"
-              accessibilityLabel="Settings and tools"
-              onPress={() => setMenuOpen(true)}
-              badge={pendingInbox}
-            />
+            <>
+              <IconButton name="bookmark" accessibilityLabel="Saved practice" onPress={() => router.push('/saved')} />
+              <IconButton
+                name="menu"
+                accessibilityLabel="Settings and tools"
+                onPress={() => setMenuOpen(true)}
+                badge={pendingInbox}
+              />
+            </>
           }
         />
       }
@@ -91,6 +94,12 @@ export default function ProfileScreen() {
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title="Settings and tools">
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6 }}>
           <ListGroup title="Tools">
+            <ListRow
+              icon="bookmark"
+              title="Saved practice"
+              subtitle="Organise bookmarked posts and practise from them"
+              onPress={() => go(() => router.push('/saved'))}
+            />
             <ListRow
               icon="bolt"
               title="Larp Check schedule"

@@ -15,7 +15,7 @@ function useMeId(): string | undefined {
 export function useFeed() {
   const meId = useMeId();
   return useQuery({
-    queryKey: ['feed'],
+    queryKey: ['feed', meId],
     enabled: isSupabaseConfigured && Boolean(meId),
     queryFn: () => api.getFeed(meId!),
   });
@@ -24,7 +24,7 @@ export function useFeed() {
 export function usePost(id: string, kind: 'session' | 'larp_check') {
   const meId = useMeId();
   return useQuery({
-    queryKey: ['post', id],
+    queryKey: ['post', id, kind, meId],
     enabled: isSupabaseConfigured && Boolean(meId),
     queryFn: () => api.getPost(meId!, id, kind),
   });
@@ -33,7 +33,7 @@ export function usePost(id: string, kind: 'session' | 'larp_check') {
 export function useStoryPosts() {
   const meId = useMeId();
   return useQuery({
-    queryKey: ['stories'],
+    queryKey: ['stories', meId],
     enabled: isSupabaseConfigured && Boolean(meId),
     queryFn: () => api.getStoryGroups(meId!),
   });
@@ -42,7 +42,7 @@ export function useStoryPosts() {
 export function useUserPosts(userId: string | undefined) {
   const meId = useMeId();
   return useQuery({
-    queryKey: ['user-posts', userId],
+    queryKey: ['user-posts', userId, meId],
     enabled: isSupabaseConfigured && Boolean(meId && userId),
     queryFn: () => api.getUserPosts(meId!, userId!),
   });
@@ -72,13 +72,34 @@ export function useToggleKudo() {
   });
 }
 
+export function useSavedPractice() {
+  const meId = useMeId();
+  return useQuery({
+    queryKey: ['saved-practice', meId],
+    enabled: isSupabaseConfigured && Boolean(meId),
+    queryFn: () => api.getSavedPractice(meId!),
+  });
+}
+
+export function useSetCollection() {
+  const meId = useMeId();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ post, name }: { post: api.SavedPractice; name: string | null }) =>
+      api.setCollection(meId!, post, name),
+    onError: alertError('Could not update collection'),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['saved-practice', meId] }),
+  });
+}
+
 export function useToggleSave() {
   const meId = useMeId();
+  const qc = useQueryClient();
   const invalidate = useInvalidatePosts();
   return useMutation({
-    mutationFn: ({ post, on }: { post: FeedPost; on: boolean }) => api.toggleSave(meId!, post, on),
+    mutationFn: ({ post, on }: { post: Pick<FeedPost, 'id' | 'kind'>; on: boolean }) => api.toggleSave(meId!, post, on),
     onError: alertError('Could not save the post'),
-    onSettled: invalidate,
+    onSettled: () => Promise.all([invalidate(), qc.invalidateQueries({ queryKey: ['saved-practice', meId] })]),
   });
 }
 
