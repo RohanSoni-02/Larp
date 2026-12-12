@@ -1,0 +1,28 @@
+larpr cooking reel v6 voiceover: Adrian Vale (eleven_v4), 48 kHz, 68.00 s. New read for 16 lines; lines 06,07,11,12,14,16,23-26 reused from the FPS voiceover.
+Silence windows verified silent.
+01 planned  0.30 placed  0.30- 2.71 limit  2.80 tempo 1.00  You know that guy who swears he can cook?
+02 planned  6.80 placed  6.80- 8.11 limit  8.15 tempo 1.25  Shakes the air fryer halfway.
+03 planned  8.45 placed  8.31- 9.80 limit  9.80 tempo 1.25  Seasons a frozen pizza.
+04 planned 10.05 placed  9.88-11.50 limit 11.50 tempo 1.25  Calls instant ramen a recipe.
+05 planned 11.80 placed 11.77-12.95 limit 12.95 tempo 1.25  And then... you taste it.
+06 planned 17.05 placed 17.05-18.72 limit 18.80 tempo 1.03  Sorry chat, it's all LARPing.
+07 planned 19.05 placed 19.05-21.67 limit 21.90 tempo 1.00  But fake it long enough, and it stops being fake.
+08 planned 22.10 placed 22.10-22.66 limit 22.75 tempo 1.00  Want proof?
+09 planned 23.05 placed 23.05-24.39 limit 24.40 tempo 1.00  Ask anyone if they can cook.
+10 planned 31.05 placed 31.05-32.87 limit 32.90 tempo 1.08  Yeah bro, I'm basically a chef.
+11 planned 33.25 placed 33.25-33.69 limit 33.70 tempo 1.00  Cap.
+12 planned 33.85 placed 33.85-34.58 limit 34.90 tempo 1.00  He's LARPing.
+13 planned 35.05 placed 35.05-36.79 limit 36.95 tempo 1.00  First real omelette? Smoke alarm.
+14 planned 37.05 placed 37.05-38.80 limit 38.85 tempo 1.00  But hey, everyone starts out LARPing.
+15 planned 39.05 placed 38.89-41.85 limit 41.85 tempo 1.25  Introducing LARPer. Pick a tree: knife skills, heat, flavour.
+16 planned 42.05 placed 42.05-44.85 limit 44.85 tempo 1.00  Every session gets logged. Receipts, not vibes.
+17 planned 45.05 placed 44.99-47.20 limit 47.20 tempo 1.25  Film it. Slow-mo catches every lazy cut.
+18 planned 48.05 placed 48.05-50.51 limit 50.85 tempo 1.00  Real cooks hype you up. Not just your mum.
+19 planned 51.05 placed 51.05-53.80 limit 53.85 tempo 1.00  Stuck? A chef tells you exactly what went wrong.
+20 planned 54.60 placed 54.60-56.00 limit 56.05 tempo 1.13  Same guy. Same pan.
+21 planned 56.80 placed 56.80-57.81 limit 57.85 tempo 1.17  Even the chef's impressed.
+22 planned 58.05 placed 58.05-60.00 limit 60.85 tempo 1.00  Then one day? Actually a chef.
+23 planned 62.25 placed 62.25-63.72 limit 63.80 tempo 1.00  And this time? No cap.
+24 planned 64.15 placed 64.15-64.73 limit 64.80 tempo 1.00  LARPer.
+25 planned 65.00 placed 65.00-66.08 limit 66.30 tempo 1.00  Fake it till you make it.
+26 planned 66.50 placed 66.50-67.55 limit 67.70 tempo 1.00  We'll track the making.
