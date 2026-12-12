@@ -1,7 +1,14 @@
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { Icon } from '@/src/components/Icon';
 import { PressableScale } from '@/src/components/PressableScale';
@@ -13,8 +20,9 @@ import { elapsedSec, useSessionStore } from '@/src/stores/session';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
 import { springs } from '@/src/theme/motion';
 
-const BAR_HEIGHT = 62;
-const INSET = 5;
+const BAR_HEIGHT = 64;
+const LIFT = 12;
+const PLAY_SIZE = 60;
 
 /** Only the live button needs to redraw as seconds tick by. */
 function SessionClock() {
@@ -24,7 +32,12 @@ function SessionClock() {
   return (
     <>
       <Icon name={active?.runningSince ? 'timer' : 'pause'} size={18} color={colors.accentInk} />
-      <Text numberOfLines={1} allowFontScaling={false} style={[styles.clock, { color: colors.accentInk }]}>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1.1}
+        style={[styles.clock, { color: colors.accentInk }]}
+      >
         {formatClock(elapsedSec(active, now))}
       </Text>
     </>
@@ -49,63 +62,73 @@ function TabIcon({ focused, children }: { focused: boolean; children: ReactNode 
 }
 
 /**
- * Bottom bar in two parts: a pill holding the five destinations, evenly
- * spaced, and the Start button on its own beside it. Start is an action, not
- * a place, so it sits apart instead of splitting the tabs unevenly. A
- * highlight slides behind the active tab.
+ * The centre button launches a session and never becomes a selected tab.
+ * Profile stays mounted as a route, accessible from the header avatar.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { colors, isDark, elevation } = useTheme();
-  const reduceMotion = useReducedMotion();
-  const [pillWidth, setPillWidth] = useState(0);
-  const sessionState = useSessionStore((s) => !s.active ? null : s.active.runningSince ? 'running' : 'paused');
+  const { width } = useWindowDimensions();
+  // Keep four 48pt tabs and 8pt gaps even on a 320pt phone.
+  const gutter = width < 360 ? 8 : GUTTER;
+  const sessionState = useSessionStore((s) => (!s.active ? null : s.active.runningSince ? 'running' : 'paused'));
 
   const press = (routeKey: string, focused: boolean) => {
     const event = emitter.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
     if (!focused && !event.defaultPrevented) navigateToTab(routeKey);
   };
 
-  const startRoute = state.routes.find((r) => r.name === 'start');
-  const tabs = state.routes.filter((r) => r.name !== 'start');
   const activeKey = state.routes[state.index]?.key;
-  const activeTab = Math.max(0, tabs.findIndex((r) => r.key === activeKey));
-  const tabWidth = pillWidth > 0 ? (pillWidth - INSET * 2) / tabs.length : 0;
-
-  const x = useSharedValue(0);
-  const placed = useSharedValue(0);
-  useEffect(() => {
-    if (tabWidth === 0) return;
-    const target = activeTab * tabWidth;
-    if (placed.value === 0 || reduceMotion) {
-      x.value = target;
-      placed.value = 1;
-    } else {
-      x.value = withSpring(target, springs.slide);
-    }
-  }, [activeTab, tabWidth, reduceMotion, x, placed]);
-  const highlightStyle = useAnimatedStyle(() => ({ opacity: placed.value, transform: [{ translateX: x.value }] }));
 
   return (
-    <View style={[styles.wrap, { backgroundColor: colors.bg, paddingBottom: Math.max(insets.bottom, 10) }]}>
-      <View
-        style={[styles.pill, { backgroundColor: isDark ? colors.surface : colors.surface2 }]}
-        onLayout={(e) => setPillWidth(e.nativeEvent.layout.width)}
-        accessibilityRole="tablist"
-      >
-        <Animated.View
+    <View
+      style={[
+        styles.wrap,
+        {
+          backgroundColor: colors.bg,
+          paddingBottom: Math.max(insets.bottom, 10),
+          paddingHorizontal: Math.max(gutter, insets.left || 0, insets.right || 0),
+        },
+      ]}
+    >
+      <View style={styles.dock}>
+        <View
           pointerEvents="none"
-          style={[
-            styles.highlight,
-            { width: tabWidth, backgroundColor: isDark ? colors.surface3 : colors.surface },
-            elevation.card,
-            highlightStyle,
-          ]}
+          style={[styles.rail, { backgroundColor: isDark ? colors.surface : colors.surface2 }]}
         />
-        {tabs.map((route) => {
+        {state.routes.map((route) => {
+          if (route.name === 'profile') return null;
+          if (route.name === 'start') {
+            return (
+              <View key={route.key} style={[styles.socket, { backgroundColor: colors.bg }]}>
+                <PressableScale
+                  onPress={() => press(route.key, false)}
+                  scale={0.93}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    sessionState ? `Return to ${sessionState} practice session` : 'Start a practice session'
+                  }
+                  style={[
+                    styles.start,
+                    { backgroundColor: colors.accent },
+                    !isDark && [styles.startLift, { shadowColor: colors.accent }],
+                  ]}
+                >
+                  <TourAnchor id="start" />
+                  {sessionState ? (
+                    <SessionClock />
+                  ) : (
+                    <View style={{ paddingLeft: 3 }}>
+                      <Icon name="play" size={25} color={colors.accentInk} />
+                    </View>
+                  )}
+                </PressableScale>
+              </View>
+            );
+          }
           const focused = route.key === activeKey;
           const { options } = descriptors[route.key]!;
           const label = typeof options.title === 'string' ? options.title : route.name;
-          const tint = focused ? colors.ink : colors.muted;
+          const tint = focused ? colors.accentStrong : colors.muted;
           return (
             <PressableScale
               key={route.key}
@@ -115,13 +138,18 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
-              style={styles.item}
+              style={[
+                styles.item,
+                focused && { backgroundColor: isDark ? colors.surface3 : colors.surface },
+                focused && elevation.card,
+              ]}
             >
               <TourAnchor id={`tab:${route.name}` as TourTargetId} />
               <TabIcon focused={focused}>{options.tabBarIcon?.({ focused, color: tint, size: 22 })}</TabIcon>
               <Text
                 numberOfLines={1}
-                allowFontScaling={false}
+                maxFontSizeMultiplier={1.2}
+                adjustsFontSizeToFit
                 style={[styles.label, { color: tint, fontFamily: focused ? fonts.bodyBold : fonts.bodyMedium }]}
               >
                 {label}
@@ -130,31 +158,41 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           );
         })}
       </View>
-
-      {startRoute ? (
-        <PressableScale
-          onPress={() => press(startRoute.key, false)}
-          scale={0.9}
-          accessibilityRole="button"
-          accessibilityLabel={sessionState ? `Return to ${sessionState} practice session` : 'Start a practice session'}
-          hitSlop={4}
-          style={[styles.start, { backgroundColor: colors.accent, paddingLeft: sessionState ? 0 : 3 }, !isDark && [styles.startLift, { shadowColor: colors.accent }]]}
-        >
-          <TourAnchor id="start" />
-          {sessionState ? <SessionClock /> : <Icon name="play" size={22} color={colors.accentInk} />}
-        </PressableScale>
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingHorizontal: GUTTER },
-  pill: { flex: 1, flexDirection: 'row', height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, padding: INSET },
-  highlight: { position: 'absolute', left: INSET, top: INSET, bottom: INSET, borderRadius: (BAR_HEIGHT - INSET * 2) / 2 },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  label: { fontSize: 10.5, letterSpacing: -0.1 },
-  start: { width: BAR_HEIGHT, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, alignItems: 'center', justifyContent: 'center' },
-  clock: { fontFamily: fonts.num, fontSize: 13, fontVariant: ['tabular-nums'] },
-  startLift: { shadowOpacity: 0.34, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
+  wrap: { alignItems: 'center', paddingTop: 2 },
+  dock: {
+    width: '100%',
+    maxWidth: 520,
+    height: BAR_HEIGHT + LIFT,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 5,
+    gap: 8,
+  },
+  rail: { ...StyleSheet.absoluteFill, top: LIFT, borderRadius: BAR_HEIGHT / 2 },
+  item: {
+    flex: 1,
+    minWidth: 0,
+    height: BAR_HEIGHT - 10,
+    marginBottom: 5,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  label: { fontSize: 12, lineHeight: 15, letterSpacing: -0.1 },
+  socket: { alignSelf: 'flex-start', padding: 5, borderRadius: 35 },
+  start: {
+    width: PLAY_SIZE,
+    height: PLAY_SIZE,
+    borderRadius: PLAY_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clock: { fontFamily: fonts.num, fontSize: 14, fontVariant: ['tabular-nums'] },
+  startLift: { shadowOpacity: 0.22, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
 });

@@ -10,6 +10,7 @@ import { Sheet } from '@/src/components/Sheet';
 import { deleteAccount, signOut } from '@/src/features/auth/api';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { inviteMessage } from '@/src/features/invite/api';
+import { goBack } from '@/src/lib/navigation';
 import { shareText } from '@/src/lib/share';
 import { useSetShowOnLeaderboards } from '@/src/features/leaderboard/hooks';
 import { useTriggerLarpCheck } from '@/src/features/larpcheck/hooks';
@@ -66,9 +67,12 @@ export default function ProfileScreen() {
       header={
         <TopBar
           left={
-            <Text style={[styles.handle, { color: colors.ink }]} numberOfLines={1} accessibilityRole="header">
-              {profile?.handle ?? ''}
-            </Text>
+            <View style={styles.identity}>
+              <IconButton name="back" size={22} onPress={goBack} accessibilityLabel="Back" />
+              <Text style={[styles.handle, { color: colors.ink }]} numberOfLines={1} accessibilityRole="header">
+                {profile?.handle || 'Your profile'}
+              </Text>
+            </View>
           }
           right={
             <IconButton
@@ -155,5 +159,6 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  handle: { fontFamily: fonts.displayHeavy, fontSize: 22 },
+  identity: { flexDirection: 'row', alignItems: 'center', marginLeft: -10, gap: 4 },
+  handle: { flex: 1, fontFamily: fonts.displayHeavy, fontSize: 22 },
 });

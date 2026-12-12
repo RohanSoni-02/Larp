@@ -18,6 +18,7 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Tabs
+        backBehavior="history"
         tabBar={(props) => <TabBar {...props} />}
         screenOptions={{
           headerShown: false,

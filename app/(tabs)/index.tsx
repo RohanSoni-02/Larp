@@ -1,11 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Avatar } from '@/src/components/Avatar';
 import { Button } from '@/src/components/Button';
 import { EmptyState } from '@/src/components/EmptyState';
-import { TopBar } from '@/src/components/Header';
 import { Icon } from '@/src/components/Icon';
 import { IconButton } from '@/src/components/IconButton';
 import { LiveDot } from '@/src/components/LiveDot';
@@ -16,6 +15,7 @@ import { Screen } from '@/src/components/Screen';
 import { Seg } from '@/src/components/Seg';
 import { SkillPhoto } from '@/src/components/SkillPhoto';
 import { PostSkeleton, Skeleton } from '@/src/components/Skeleton';
+import { TabHeader } from '@/src/components/TabHeader';
 import { Wordmark } from '@/src/components/Wordmark';
 import { useUnreadCount } from '@/src/features/activity/hooks';
 import { useSession } from '@/src/features/auth/SessionProvider';
@@ -30,7 +30,6 @@ import { PracticeLog, WeekStrip, weekSummary, type LogSelection } from '@/src/fe
 import { WeeklyGoal } from '@/src/features/profile/WeeklyGoal';
 import { usePortfolio } from '@/src/features/trees/hooks';
 import { dayKey, formatClock, formatTime } from '@/src/lib/format';
-import { levelFromXp } from '@/src/gamification/levels';
 import { TourAnchor } from '@/src/features/tour/TourAnchor';
 import { useUiStore } from '@/src/stores/ui';
 import { fonts, GUTTER, typography, useTheme } from '@/src/theme';
@@ -284,7 +283,7 @@ export default function HomeScreen() {
   const { data: storyPosts } = useStoryPosts();
   const { data: portfolio } = usePortfolio(meId);
 
-  const level = levelFromXp(profile?.xp_total ?? 0);
+  const { width } = useWindowDimensions();
   const showBanner = window && !myCheck;
 
   const storyGroups = useMemo<StoryGroup[]>(() => {
@@ -324,8 +323,9 @@ export default function HomeScreen() {
       padded={false}
       edges={['top']}
       header={
-        <TopBar
-          left={<Wordmark />}
+        <TabHeader
+          home
+          left={<Wordmark size={liveLeft && width < 360 ? 22 : 30} />}
           right={
             <>
               {window && !myCheck && liveLeft > 0 ? (
@@ -338,10 +338,6 @@ export default function HomeScreen() {
                   <Text style={[styles.lcPillText, { color: colors.primaryInk }]}>{formatClock(liveLeft)}</Text>
                 </Pressable>
               ) : null}
-              <View style={[styles.levelPill, { backgroundColor: colors.surface2 }]} accessibilityLabel={`Level ${level.level}`}>
-                <Text style={[styles.levelPillLabel, { color: colors.muted }]}>LV</Text>
-                <Text style={[styles.levelPillText, { color: colors.ink }]}>{level.level}</Text>
-              </View>
               <View style={styles.inboxActions}>
                 <TourAnchor id="home-actions" />
                 <IconButton
@@ -425,17 +421,6 @@ const styles = StyleSheet.create({
   inboxActions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   lcPill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, height: 28, marginRight: 4 },
   lcPillText: { fontFamily: fonts.num, fontSize: 16, fontVariant: ['tabular-nums'] },
-  levelPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    height: 28,
-    marginRight: 2,
-  },
-  levelPillLabel: { fontFamily: fonts.numMedium, fontSize: 12, marginTop: 1 },
-  levelPillText: { fontFamily: fonts.num, fontSize: 16 },
   stories: { flexGrow: 0 },
   storiesContent: { gap: 10, paddingHorizontal: GUTTER, paddingTop: 4, paddingBottom: 6 },
   story: { width: 74, alignItems: 'center', gap: 6 },

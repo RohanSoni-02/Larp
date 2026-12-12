@@ -6,13 +6,13 @@ import SphereImageGrid from '@/components/ui/img-sphere';
 import { Avatar } from '@/src/components/Avatar';
 import { Chip } from '@/src/components/Chip';
 import { EmptyState } from '@/src/components/EmptyState';
-import { TopBar } from '@/src/components/Header';
 import { Icon } from '@/src/components/Icon';
 import { IconButton } from '@/src/components/IconButton';
 import { Scrim } from '@/src/components/Scrim';
 import { Screen } from '@/src/components/Screen';
 import { SectionHeader } from '@/src/components/SectionHeader';
 import { SkillPhoto } from '@/src/components/SkillPhoto';
+import { TabHeader } from '@/src/components/TabHeader';
 import { officialMediaUrl, usePostMediaUrl } from '@/src/features/media/public';
 import type { PopularTile } from '@/src/features/explore/api';
 import { usePopularSessions, useSearchPeople } from '@/src/features/explore/hooks';
@@ -64,7 +64,7 @@ export default function ExploreScreen() {
       edges={['top']}
       header={
         <View>
-          <TopBar
+          <TabHeader
             title="Explore"
             right={
               <IconButton

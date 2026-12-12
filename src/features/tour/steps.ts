@@ -7,7 +7,7 @@ export type TourTargetId =
   | 'tab:explore'
   | 'tab:arena'
   | 'tab:trees'
-  | 'tab:profile';
+  | 'profile-avatar';
 
 export type TourStep = {
   target: TourTargetId;
@@ -29,7 +29,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: 'tab:index',
     route: '/',
     title: 'Your week and your feed',
-    body: 'Set a weekly goal or tap a day to see your sessions. Scroll down for stories, people you follow and the For You feed.',
+    body: 'See today’s stories, then tap a day to see your sessions or set a weekly goal. Scroll down for your feed.',
   },
   {
     target: 'home-actions',
@@ -56,9 +56,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: 'Side quests, live rooms, leaderboards and meetups. Rankings only count verified practice minutes.',
   },
   {
-    target: 'tab:profile',
-    route: '/profile',
+    target: 'profile-avatar',
+    route: '/',
     title: 'Your profile and settings',
-    body: 'Your stats, history and tier. The menu holds your Larp Check hours, invites, and this tour if you want it again.',
+    body: 'Tap your avatar from any tab for your stats, skills and history. Open the profile menu for settings, invites and this tour.',
   },
 ];

@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { router } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { LeaderboardCard } from '@/components/ui/leaderboard-card';
@@ -10,7 +10,6 @@ import { Avatar } from '@/src/components/Avatar';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { EmptyState } from '@/src/components/EmptyState';
-import { TopBar } from '@/src/components/Header';
 import { Icon, type AppIconName } from '@/src/components/Icon';
 import { IconButton } from '@/src/components/IconButton';
 import { LiveDot } from '@/src/components/LiveDot';
@@ -20,6 +19,7 @@ import { Screen } from '@/src/components/Screen';
 import { SectionHeader } from '@/src/components/SectionHeader';
 import { Seg } from '@/src/components/Seg';
 import { Sheet } from '@/src/components/Sheet';
+import { TabHeader } from '@/src/components/TabHeader';
 import { TierPill } from '@/src/components/TierPill';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import {
@@ -625,6 +625,9 @@ export default function ArenaScreen() {
     <Button title="New" icon="plus" variant="secondary" size="sm" onPress={() => create(pathname)} accessibilityLabel={label} />
   );
 
+  const { width } = useWindowDimensions();
+  // Leave room for the title, create action and profile on compact screens.
+  const filterWidth = Math.max(80, Math.min(170, width - 224));
   const filterButton = (
     <PressableScale
       scale={0.95}
@@ -632,7 +635,7 @@ export default function ArenaScreen() {
       onPress={() => setFilterOpen(true)}
       accessibilityRole="button"
       accessibilityLabel={`Filter by skill, ${skillFilter ? skillName(skillFilter) : 'all skills'}`}
-      style={[styles.filterPill, { backgroundColor: skillFilter ? colors.ink : colors.fill }]}
+      style={[styles.filterPill, { maxWidth: filterWidth, backgroundColor: skillFilter ? colors.ink : colors.fill }]}
     >
       {skillFilter ? <View style={[styles.dot, { backgroundColor: skillColor(skillFilter) }]} /> : null}
       <Text style={[styles.filterPillText, { color: skillFilter ? colors.bg : colors.ink }]} numberOfLines={1}>
@@ -659,10 +662,10 @@ export default function ArenaScreen() {
       edges={['top']}
       header={
         <>
-          <TopBar
+          <TabHeader
             title="Arena"
             right={
-              <View style={[styles.inline, { marginRight: 8 }]}>
+              <View style={styles.inline}>
                 {filterButton}
                 <IconButton name="plus" variant="tonal" size={18} onPress={() => create('/create')} accessibilityLabel="Start something" />
               </View>
@@ -1018,7 +1021,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     height: 34,
-    maxWidth: 170,
   },
   filterPillText: { fontFamily: fonts.bodyBold, fontSize: 13, flexShrink: 1 },
   filterRow: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 50, borderBottomWidth: StyleSheet.hairlineWidth },

@@ -6,13 +6,13 @@ import SphereImageGrid from '@/components/ui/img-sphere';
 import { Button } from '@/src/components/Button';
 import { Chip } from '@/src/components/Chip';
 import { EmptyState } from '@/src/components/EmptyState';
-import { TopBar } from '@/src/components/Header';
 import { Icon } from '@/src/components/Icon';
 import { IconButton } from '@/src/components/IconButton';
 import { ProgressBar } from '@/src/components/ProgressBar';
 import { PressableScale } from '@/src/components/PressableScale';
 import { Screen } from '@/src/components/Screen';
 import { Skeleton } from '@/src/components/Skeleton';
+import { TabHeader } from '@/src/components/TabHeader';
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { inviteMessage } from '@/src/features/invite/api';
 import { shareText } from '@/src/lib/share';
@@ -116,7 +116,7 @@ export default function TreesScreen() {
       padded={false}
       edges={['top']}
       header={
-        <TopBar
+        <TabHeader
           title="Skill trees"
           right={
             <>
