@@ -34,6 +34,7 @@ type SessionState = {
   active: ActiveSession | null;
   begin: (init: {
     skillId: string;
+    note?: string;
     nodeId?: string | null;
     label?: string;
     roomId?: string | null;
@@ -85,7 +86,7 @@ export const useSessionStore = create<SessionState>()(
       };
       return {
         active: null,
-        begin: ({ skillId, nodeId = null, label = '', roomId = null, plan = null, standardId = null }) => {
+        begin: ({ skillId, note = '', nodeId = null, label = '', roomId = null, plan = null, standardId = null }) => {
           const active: ActiveSession = {
             clientUuid: uuid.v4(),
             skillId,
@@ -94,7 +95,7 @@ export const useSessionStore = create<SessionState>()(
             roomId,
             runningSince: Date.now(),
             accumulatedSec: 0,
-            note: '',
+            note,
             localMedia: null,
             landed: false,
             visibility: 'public',
@@ -117,8 +118,10 @@ export const useSessionStore = create<SessionState>()(
           ),
         addTenMinutes: () => update((a) => ({ ...a, accumulatedSec: a.accumulatedSec + 600 }), true),
         setSkill: (skillId) =>
-          update((a) => ({ ...a, skillId, nodeId: null, landed: false, standardId: null, standardRung: null })),
-        setNode: (nodeId) => update((a) => ({ ...a, nodeId, landed: false })),
+          update((a) => a.skillId === skillId ? a : {
+            ...a, skillId, label: '', nodeId: null, landed: false, roomId: null, standardId: null, standardRung: null,
+          }),
+        setNode: (nodeId) => update((a) => a.nodeId === nodeId ? a : { ...a, nodeId, landed: false }),
         setStandard: (standardId) => update((a) => ({ ...a, standardId, standardRung: null })),
         setStandardRung: (standardRung) => update((a) => ({ ...a, standardRung })),
         setNote: (note) => update((a) => ({ ...a, note })),

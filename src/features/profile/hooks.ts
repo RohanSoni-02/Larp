@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '@/src/features/auth/SessionProvider';
 import { isSupabaseConfigured } from '@/src/lib/env';
+import { useNow } from '@/src/lib/useNow';
 import type { Profile } from '@/src/types/app';
 
 import {
@@ -20,6 +21,7 @@ import {
   updateProfile,
   type OnboardingInput,
 } from './api';
+import { monday } from './practice';
 
 function useMeId(): string | undefined {
   const { session } = useSession();
@@ -52,10 +54,12 @@ export function useFollowCounts(userId: string | undefined) {
 }
 
 export function useProfileStats(userId: string | undefined) {
+  const meId = useMeId();
+  const weekStart = monday(new Date(useNow(30_000)));
   return useQuery({
-    queryKey: ['profile-stats', userId],
-    queryFn: () => getProfileStats(userId!),
-    enabled: isSupabaseConfigured && Boolean(userId),
+    queryKey: ['profile-stats', userId, meId, weekStart.toISOString()],
+    queryFn: () => getProfileStats(userId!, weekStart),
+    enabled: isSupabaseConfigured && Boolean(meId && userId),
   });
 }
 

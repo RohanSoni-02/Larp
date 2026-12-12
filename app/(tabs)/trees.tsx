@@ -20,8 +20,30 @@ import { useMyProfile } from '@/src/features/profile/hooks';
 import { buildPortfolioSphereImages } from '@/src/features/skills/skillImages';
 import { useMyPortfolio, useSkillTree } from '@/src/features/trees/hooks';
 import { BRANCH_COLORS, TreeSvg, useTreePalette } from '@/src/features/trees/TreeSvg';
+import { TIERS } from '@/src/gamification/constants';
+import { tierNeedNodes } from '@/src/gamification/tiers';
+import { formatDuration } from '@/src/lib/format';
 import { useUiStore } from '@/src/stores/ui';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
+
+function TierTarget({ tier, minutes, landed, total }: { tier: number; minutes: number; landed: number; total: number }) {
+  const { colors } = useTheme();
+  const next = TIERS[tier + 1];
+  const label = [styles.meta, { color: colors.muted }];
+  if (!next) return <Text style={label}>Legit · Top tier reached</Text>;
+  const remaining = Math.max(0, next.hours * 60 - minutes);
+  const nodes = Math.max(0, tierNeedNodes(tier + 1, total) - landed);
+  const steps = [
+    remaining ? `practise for ${formatDuration(remaining * 60)} more` : null,
+    nodes ? `land ${nodes} more ${nodes === 1 ? 'node' : 'nodes'}` : null,
+  ].filter(Boolean);
+  return (
+    <Text style={label}>
+      <Text style={{ fontFamily: fonts.bodyBold, color: colors.ink }}>{next.name}: </Text>
+      {steps.join(' and ') || 'requirements met'}.
+    </Text>
+  );
+}
 
 function LegendItem({ kind, label }: { kind: 'landed' | 'progress' | 'ready' | 'locked'; label: string }) {
   const { colors } = useTheme();
@@ -64,6 +86,7 @@ export default function TreesScreen() {
   }, [skills, treeSkillId, setTreeSkillId]);
 
   const selectedId = treeSkillId ?? skills[0]?.id ?? null;
+  const entry = portfolio?.find((item) => item.skill_id === selectedId);
   const { data: tree } = useSkillTree(selectedId ?? undefined);
 
   // The node to work on next: one already under way, otherwise the first that is open.
@@ -168,6 +191,9 @@ export default function TreesScreen() {
               trackColor={colors.surface3}
               height={8}
             />
+            {entry ? (
+              <TierTarget tier={entry.tier} minutes={entry.total_minutes} landed={entry.nodes_landed} total={tree.totalCount} />
+            ) : null}
           </View>
 
           {upNext ? (
@@ -263,7 +289,7 @@ export default function TreesScreen() {
 
           <View style={styles.legend}>
             <LegendItem kind="landed" label="Landed" />
-            <LegendItem kind="progress" label="Sessions logged, out of 5" />
+            <LegendItem kind="progress" label="Sessions logged toward a node" />
             <LegendItem kind="ready" label="Ready to start" />
             <LegendItem kind="locked" label="Land the node below first" />
           </View>

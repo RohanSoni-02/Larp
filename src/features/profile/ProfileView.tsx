@@ -25,13 +25,17 @@ import { useSetOpenToFeedback } from '@/src/features/mentorship/hooks';
 import { useSetFollowing, useUserPosts } from '@/src/features/posts/hooks';
 import { buildPortfolioSphereImages } from '@/src/features/skills/skillImages';
 import { usePortfolio } from '@/src/features/trees/hooks';
+import { TIERS } from '@/src/gamification/constants';
 import { levelFromXp } from '@/src/gamification/levels';
 import { formatDuration } from '@/src/lib/format';
 import { shareText } from '@/src/lib/share';
+import { useUiStore } from '@/src/stores/ui';
 import { fonts, tierMetal, useTheme } from '@/src/theme';
 import { tierName, type FeedPost, type Profile, type Skill, type UserSkill } from '@/src/types/app';
 
 import { useFollowCounts, useGlowups, useMyProfile, useProfileStats, useVouchMutation, useVouches } from './hooks';
+import { HISTORY_WEEKS } from './practice';
+import { PracticeLog } from './PracticeLog';
 
 function PostTile({ post }: { post: FeedPost }) {
   const url = usePostMediaUrl(post.media[0]);
@@ -98,8 +102,8 @@ function SkillLadder({
   const myTier = myPortfolio?.find((p) => p.skill_id === entry.skill_id)?.tier ?? 0;
   const canVouch = !isMe && myTier > tier;
 
-  // Progress toward next tier mirrors the DB rules: 5h/25h/100h + node counts.
-  const nextAt = [5 * 60, 25 * 60, 100 * 60][tier] ?? null;
+  // This bar tracks time only. The tree also accounts for landed nodes.
+  const nextAt = (TIERS[tier + 1]?.hours ?? 0) * 60;
   const progress = nextAt ? Math.min(1, entry.total_minutes / nextAt) : 1;
 
   return (
@@ -128,10 +132,9 @@ function SkillLadder({
           </View>
           {tier < 3 ? (
             <Text style={[styles.nextTier, { color: colors.muted }]}>
-              <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold }}>
-                {Math.max(0, Math.round((nextAt! - entry.total_minutes) / 60))}h
-              </Text>{' '}
-              to {tierName(tier + 1)}
+              {entry.total_minutes < nextAt
+                ? `${formatDuration((nextAt - entry.total_minutes) * 60)} left for ${tierName(tier + 1)} time goal`
+                : `${tierName(tier + 1)} time goal met. Check the tree for nodes.`}
             </Text>
           ) : (
             <Text style={[styles.nextTier, { color: colors.gold, fontFamily: fonts.bodyBold }]}>Top tier. Legit.</Text>
@@ -141,6 +144,16 @@ function SkillLadder({
       {tier < 3 ? <ProgressBar progress={progress} gold height={4} /> : null}
 
       <View style={[styles.ladderLinks, { borderTopColor: colors.surface3 }]}>
+        {isMe ? (
+          <LinkAction
+            icon="trees"
+            label="View tree"
+            onPress={() => {
+              useUiStore.getState().setTreeSkillId(entry.skill_id);
+              router.navigate('/trees');
+            }}
+          />
+        ) : null}
         <LinkAction
           icon="podium"
           label="Leaderboard"
@@ -245,6 +258,7 @@ export function ProfileView({ userId, isMe }: ProfileViewProps) {
   const setFollowing = useSetFollowing();
   const startChat = useStartConversation();
   const [tab, setTab] = useState<'posts' | 'glowups' | 'skills'>('posts');
+  const [logOpen, setLogOpen] = useState(false);
 
   const level = useMemo(() => levelFromXp(profile?.xp_total ?? 0), [profile?.xp_total]);
   const sphereImages = useMemo(() => buildPortfolioSphereImages(portfolio ?? []), [portfolio]);
@@ -306,7 +320,9 @@ export function ProfileView({ userId, isMe }: ProfileViewProps) {
             <View style={[styles.statDivider, { backgroundColor: colors.line }]} />
             <Stat value={`${counts?.following ?? 0}`} label="Following" />
             <View style={[styles.statDivider, { backgroundColor: colors.line }]} />
-            {isOfficial ? <Stat value={`${(posts ?? []).length}`} label="Posts" /> : <Stat value={practised} label="Practised" />}
+            {isOfficial ? <Stat value={`${(posts ?? []).length}`} label="Posts" /> : (
+              <Stat value={stats ? practised : '—'} label={`Last ${HISTORY_WEEKS} weeks`} />
+            )}
           </View>
         </View>
 
@@ -416,6 +432,24 @@ export function ProfileView({ userId, isMe }: ProfileViewProps) {
 
       {!isOfficial && tab === 'skills' ? (
         <View style={styles.tabBody}>
+          {stats ? (
+            <Card>
+              <View style={styles.heatHead}>
+                <Text style={[styles.cardTitle, { color: colors.ink }]}>Last {HISTORY_WEEKS} weeks</Text>
+                <Text style={[styles.heatMeta, { color: colors.muted }]}>
+                  {stats.sessionCount} {stats.sessionCount === 1 ? 'session' : 'sessions'}
+                </Text>
+              </View>
+              <Heatmap minutesByDay={stats.minutesByDay} weeks={HISTORY_WEEKS} />
+              {isMe ? (
+                <Button title="View practice log" icon="calendar" variant="secondary" style={{ marginTop: 12 }}
+                  onPress={() => setLogOpen(true)} />
+              ) : null}
+              {isMe && logOpen ? (
+                <PracticeLog userId={userId} stats={stats} initial={{ weeksAgo: 0 }} onClose={() => setLogOpen(false)} />
+              ) : null}
+            </Card>
+          ) : null}
           {(portfolio ?? []).length > 1 ? (
             <View style={[styles.sphereCard, { backgroundColor: colors.surface2 }]}>
               <View style={[styles.heatHead, styles.sphereHead]}>
@@ -437,15 +471,6 @@ export function ProfileView({ userId, isMe }: ProfileViewProps) {
             <SkillLadder key={entry.skill_id} userId={userId} isMe={isMe} entry={entry} />
           ))}
           {(portfolio ?? []).length === 0 ? <EmptyState compact icon="medal" title="No skills yet" /> : null}
-          {stats ? (
-            <Card>
-              <View style={styles.heatHead}>
-                <Text style={[styles.cardTitle, { color: colors.ink }]}>Last 14 weeks</Text>
-                <Text style={[styles.heatMeta, { color: colors.muted }]}>{stats.sessionCount} sessions</Text>
-              </View>
-              <Heatmap minutesByDay={stats.minutesByDay} />
-            </Card>
-          ) : null}
         </View>
       ) : null}
     </View>

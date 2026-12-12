@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/src/components/Avatar';
@@ -15,7 +15,7 @@ import { Scrim } from '@/src/components/Scrim';
 import { Screen } from '@/src/components/Screen';
 import { Seg } from '@/src/components/Seg';
 import { SkillPhoto } from '@/src/components/SkillPhoto';
-import { PostSkeleton } from '@/src/components/Skeleton';
+import { PostSkeleton, Skeleton } from '@/src/components/Skeleton';
 import { Wordmark } from '@/src/components/Wordmark';
 import { useUnreadCount } from '@/src/features/activity/hooks';
 import { useSession } from '@/src/features/auth/SessionProvider';
@@ -25,25 +25,55 @@ import { useUnreadConversationCount } from '@/src/features/messages/hooks';
 import { blendForYou } from '@/src/features/posts/blend';
 import { useFeed, useStoryPosts } from '@/src/features/posts/hooks';
 import { useMyProfile, useMyStreak, useProfileStats } from '@/src/features/profile/hooks';
+import { practiceWeek } from '@/src/features/profile/practice';
+import { PracticeLog, WeekStrip, weekSummary, type LogSelection } from '@/src/features/profile/PracticeLog';
+import { WeeklyGoal } from '@/src/features/profile/WeeklyGoal';
 import { usePortfolio } from '@/src/features/trees/hooks';
 import { dayKey, formatClock, formatTime } from '@/src/lib/format';
-import { useNow } from '@/src/lib/useNow';
 import { levelFromXp } from '@/src/gamification/levels';
 import { TourAnchor } from '@/src/features/tour/TourAnchor';
 import { useUiStore } from '@/src/stores/ui';
-import { fonts, GUTTER, useTheme } from '@/src/theme';
+import { fonts, GUTTER, typography, useTheme } from '@/src/theme';
 import type { FeedPost, StoryGroup } from '@/src/types/app';
 
 /** Ticking countdown for the live Larp Check window (2 minutes from firedAt). */
 function useSecondsLeft(firedAt: string | undefined): number {
-  const now = useNow();
-  if (!firedAt) return 0;
-  return Math.max(0, Math.floor(120 - (now - new Date(firedAt).getTime()) / 1000));
+  const end = firedAt ? Date.parse(firedAt) + 120_000 : 0;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!end) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function tick() {
+      const time = Date.now();
+      setNow(time);
+      if (time < end) timer = setTimeout(tick, Math.min(1000, end - time));
+    }
+    timer = setTimeout(tick, 0);
+    return () => clearTimeout(timer);
+  }, [end]);
+  return Math.max(0, Math.min(120, Math.ceil((end - now) / 1000)));
 }
 
-function LarpBanner({ live, firedAt, secondsLeft }: { live: boolean; firedAt: string; secondsLeft: number }) {
+function LarpBanner({ firedAt, secondsLeft }: { firedAt: string; secondsLeft: number }) {
   const { colors } = useTheme();
   const ink = colors.nightInk;
+  if (!secondsLeft) {
+    return (
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel="Post a late Larp Check to reveal other posts"
+        onPress={() => router.push('/larp-check')}
+        style={[styles.bannerHead, { backgroundColor: colors.surface2, padding: 12, borderRadius: 18 }]}
+      >
+        <Icon name="bolt" filled size={20} color={colors.accentStrong} />
+        <View style={{ flex: 1 }}>
+          <Text style={[typography.headline, { color: colors.ink }]}>Larp Check at {formatTime(firedAt)}</Text>
+          <Text style={[typography.footnote, { color: colors.muted }]}>Post yours to reveal the others.</Text>
+        </View>
+        <Text style={[typography.headline, { color: colors.accentStrong }]}>Post late</Text>
+      </PressableScale>
+    );
+  }
   return (
     <View style={[styles.banner, { backgroundColor: colors.night }]}>
       <View style={styles.bannerHead}>
@@ -51,33 +81,29 @@ function LarpBanner({ live, firedAt, secondsLeft }: { live: boolean; firedAt: st
           <Icon name="bolt" filled size={18} color={colors.accentInk} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.bannerTitle, { color: ink }]}>{live ? 'Larp Check is live' : 'Today’s Larp Check'}</Text>
+          <Text style={[styles.bannerTitle, { color: ink }]}>Larp Check is live</Text>
           <Text style={[styles.bannerMeta, { color: colors.nightMuted }]}>
-            {live ? 'Post before the timer runs out' : `Dropped at ${formatTime(firedAt)}`}
+            Post before the timer runs out
           </Text>
         </View>
-        {live ? (
-          <View style={[styles.bannerTimer, { borderColor: colors.nightLine }]}>
-            <LiveDot size={7} />
-            <Text style={[styles.bannerTimerText, { color: ink }]}>{formatClock(secondsLeft)}</Text>
-          </View>
-        ) : null}
+        <View style={[styles.bannerTimer, { borderColor: colors.nightLine }]}>
+          <LiveDot size={7} />
+          <Text style={[styles.bannerTimerText, { color: ink }]}>{formatClock(secondsLeft)}</Text>
+        </View>
       </View>
       <Text style={[styles.bannerSub, { color: colors.nightMuted }]}>
-        {live
-          ? '2 minutes to show what you’re practising. No retakes, no pretending.'
-          : 'Post yours to unblur everyone else’s — it’ll be marked late.'}
+        2 minutes to show what you’re practising. No retakes, no pretending.
       </Text>
       <PressableScale
         onPress={() => router.push('/larp-check')}
         scale={0.975}
         pressedOpacity={0.92}
         accessibilityRole="button"
-        accessibilityLabel={live ? 'Post your Larp Check' : 'Post late'}
+        accessibilityLabel="Post your Larp Check"
         style={[styles.bannerBtn, { backgroundColor: colors.accent }]}
       >
         <Icon name="camera" size={18} color={colors.accentInk} />
-        <Text style={[styles.bannerBtnText, { color: colors.accentInk }]}>{live ? 'Post your Larp Check' : 'Post late'}</Text>
+        <Text style={[styles.bannerBtnText, { color: colors.accentInk }]}>Post your Larp Check</Text>
       </PressableScale>
     </View>
   );
@@ -197,80 +223,46 @@ function StoriesRow({
   );
 }
 
-function StreakCard({ userId }: { userId: string }) {
+function PracticeCard({ userId }: { userId: string }) {
   const { colors } = useTheme();
   const { data: streak } = useMyStreak();
-  const { data: stats } = useProfileStats(userId);
-
-  const days = useMemo(() => {
-    const out: { letter: string; state: 'on' | 'shield' | 'off' }[] = [];
-    const today = new Date();
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      const key = dayKey(d);
-      const on = Boolean(stats?.minutesByDay[key]);
-      const shield = !on && (streak?.shieldDaysUsed ?? []).includes(key);
-      out.push({
-        letter: d.toLocaleDateString(undefined, { weekday: 'narrow' }),
-        state: on ? 'on' : shield ? 'shield' : 'off',
-      });
-    }
-    return out;
-  }, [stats, streak]);
-
-  const practisedToday = Boolean(stats?.minutesByDay[dayKey(new Date())]);
+  const { data: stats, isError, refetch } = useProfileStats(userId);
+  const [log, setLog] = useState<LogSelection | null>(null);
+  if (!stats) return isError ? (
+    <Button title="Retry loading practice" variant="secondary" onPress={() => void refetch()} />
+  ) : <Skeleton height={184} radius={24} />;
+  const week = practiceWeek(stats, new Date());
   const count = streak?.current ?? 0;
   const shields = streak?.shields ?? 0;
 
   return (
     <View style={[styles.streak, { backgroundColor: colors.hero }]}>
-      <View style={styles.streakTop}>
+      <View style={styles.between}>
         <View style={{ flex: 1 }}>
-          <View style={styles.streakCountRow}>
-            <Icon name="flame" filled size={24} color={count > 0 ? colors.flame : colors.heroMuted} />
-            <Text style={[styles.streakNum, { color: colors.heroInk }]}>{count}</Text>
-            <Text style={[styles.streakLabel, { color: colors.heroInk }]}>day streak</Text>
-          </View>
-          <Text style={[styles.streakMsg, { color: colors.heroMuted }]}>
-            {count === 0
-              ? 'Log a session today to start a streak.'
-              : practisedToday
-                ? 'You practised today. See you tomorrow.'
-                : 'Practise today to keep it going.'}
+          <Text style={[typography.title2, { color: colors.heroInk }]}>This week</Text>
+          <Text style={[typography.subhead, { color: colors.heroMuted }]}>
+            {week.count ? weekSummary(week) : 'Log your first session this week.'}
           </Text>
         </View>
-        <View
-          style={[styles.shieldPill, { backgroundColor: colors.heroSurface }]}
-          accessibilityLabel={`${shields} of 2 streak shields`}
-        >
-          {[0, 1].map((i) => (
-            <Icon key={i} name="shield" filled={i < shields} size={14} color={i < shields ? colors.accentStrong : colors.heroMuted} />
-          ))}
-          <Text style={[styles.shieldText, { color: colors.heroInk }]}>{shields}/2</Text>
+        <WeeklyGoal userId={userId} days={week.activeDays} />
+      </View>
+      <WeekStrip week={week} shields={streak?.shieldDaysUsed} onSelect={(day) => setLog({ weeksAgo: 0, day })} />
+      <View style={[styles.between, styles.streakFoot, { borderTopColor: colors.heroLine }]}>
+        <View style={styles.streakCountRow}>
+          <Icon name="flame" filled size={17} color={count ? colors.flame : colors.heroMuted} />
+          <Text style={[typography.subhead, { color: colors.heroInk }]}>{count}-day streak</Text>
+          <View style={styles.shields} accessible accessibilityLabel={`${shields} of 2 streak shields`}>
+            {[0, 1].map((i) => (
+              <Icon key={i} name="shield" filled={i < shields} size={14} color={i < shields ? colors.accentStrong : colors.heroMuted} />
+            ))}
+          </View>
         </View>
+        <Pressable style={styles.logLink} onPress={() => setLog({ weeksAgo: 0 })} accessibilityRole="button">
+          <Text style={[typography.subhead, { color: colors.accentStrong }]}>Practice log</Text>
+          <Icon name="chevron-right" size={13} color={colors.accentStrong} />
+        </Pressable>
       </View>
-      <View style={styles.week}>
-        {days.map((d, i) => {
-          const isToday = i === days.length - 1;
-          return (
-            <View key={i} style={styles.weekDay}>
-              <View
-                style={[
-                  styles.weekDot,
-                  { backgroundColor: colors.heroSurface },
-                  isToday && d.state === 'off' && { borderWidth: 1.5, borderColor: colors.heroInk },
-                  d.state === 'on' && { backgroundColor: colors.accent },
-                ]}
-              >
-                {d.state === 'on' ? <Icon name="check" size={14} color={colors.accentInk} weight="bold" /> : null}
-                {d.state === 'shield' ? <Icon name="shield" filled size={13} color={colors.gold} /> : null}
-              </View>
-              <Text style={[styles.weekLetter, { color: isToday ? colors.heroInk : colors.heroMuted }]}>{d.letter}</Text>
-            </View>
-          );
-        })}
-      </View>
+      {log ? <PracticeLog userId={userId} stats={stats} initial={log} onClose={() => setLog(null)} /> : null}
     </View>
   );
 }
@@ -284,16 +276,16 @@ export default function HomeScreen() {
   const unreadChats = useUnreadConversationCount();
   const { data: window } = useTodayWindow();
   const { data: myCheck } = useMyCheck(window?.id);
-  const liveLeft = useSecondsLeft(window?.firedAt);
+  const liveLeft = useSecondsLeft(myCheck ? undefined : window?.firedAt);
 
   const feedTab = useUiStore((s) => s.feedTab);
   const setFeedTab = useUiStore((s) => s.setFeedTab);
-  const { data: feed, isLoading: feedLoading } = useFeed();
+  const { data: feed, isLoading: feedLoading, isError: feedError, refetch } = useFeed();
   const { data: storyPosts } = useStoryPosts();
   const { data: portfolio } = usePortfolio(meId);
 
   const level = levelFromXp(profile?.xp_total ?? 0);
-  const showBanner = Boolean(window && !myCheck);
+  const showBanner = window && !myCheck;
 
   const storyGroups = useMemo<StoryGroup[]>(() => {
     const byUser = new Map<string, FeedPost[]>();
@@ -378,9 +370,14 @@ export default function HomeScreen() {
       />
 
       <View style={styles.section}>
-        {showBanner ? <LarpBanner live={liveLeft > 0} firedAt={window!.firedAt} secondsLeft={liveLeft} /> : null}
-        {meId ? <StreakCard userId={meId} /> : null}
+        {meId ? <PracticeCard key={meId} userId={meId} /> : null}
       </View>
+
+      {showBanner ? (
+        <View style={styles.section}>
+          <LarpBanner firedAt={window.firedAt} secondsLeft={liveLeft} />
+        </View>
+      ) : null}
 
       <View style={styles.tabs}>
         <Seg
@@ -399,6 +396,9 @@ export default function HomeScreen() {
           <PostSkeleton />
           <PostSkeleton />
         </>
+      ) : feedError && !feed ? (
+        <EmptyState icon="inbox" title="Couldn’t load the feed"
+          action={<Button title="Try again" variant="secondary" size="sm" onPress={() => void refetch()} />} />
       ) : posts.length === 0 ? (
         <EmptyState
           icon="people"
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   },
   tileAvatar: { position: 'absolute', left: 6, bottom: 6, borderRadius: 11, borderWidth: 1.5, borderColor: '#FFFFFF' },
   storyName: { fontFamily: fonts.bodyMedium, fontSize: 12, maxWidth: 74, letterSpacing: -0.05 },
-  section: { paddingHorizontal: GUTTER, paddingTop: 12, gap: 10 },
+  section: { paddingHorizontal: GUTTER, paddingVertical: 8, gap: 10 },
   banner: { borderRadius: 24, padding: 18, gap: 14 },
   bannerHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bannerIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -474,17 +474,11 @@ const styles = StyleSheet.create({
   bannerSub: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   bannerBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: 999 },
   bannerBtnText: { fontFamily: fonts.bodyBold, fontSize: 15.5, letterSpacing: -0.2 },
-  streak: { borderRadius: 24, padding: 18 },
-  streakTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  streakCountRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  streakNum: { fontFamily: fonts.numHeavy, fontSize: 44, lineHeight: 46, fontVariant: ['tabular-nums'] },
-  streakLabel: { fontFamily: fonts.display, fontSize: 17, letterSpacing: -0.35, marginTop: 6 },
-  streakMsg: { fontFamily: fonts.body, fontSize: 13.5, marginTop: 2 },
-  shieldPill: { flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 999, paddingHorizontal: 10, height: 30 },
-  shieldText: { fontFamily: fonts.num, fontSize: 15, marginLeft: 3, fontVariant: ['tabular-nums'] },
-  week: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
-  weekDay: { alignItems: 'center', gap: 6 },
-  weekLetter: { fontFamily: fonts.bodyMedium, fontSize: 11.5 },
-  weekDot: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  streak: { borderRadius: 24, padding: 16, paddingBottom: 2, gap: 10 },
+  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  streakFoot: { borderTopWidth: StyleSheet.hairlineWidth, flexWrap: 'wrap', minHeight: 44 },
+  streakCountRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  shields: { flexDirection: 'row', gap: 2, marginLeft: 3 },
+  logLink: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44 },
   tabs: { marginTop: 16 },
 });

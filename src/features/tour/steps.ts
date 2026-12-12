@@ -23,13 +23,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: 'start',
     route: '/',
     title: 'Hit play to practise',
-    body: 'Start a session, time it, and capture a photo or clip as proof. Finished sessions earn XP and keep your streak alive.',
+    body: 'Pick a skill and a plan, then start the timer. Add a photo or clip as proof. If you leave, tap the timer here to return.',
   },
   {
     target: 'tab:index',
     route: '/',
-    title: 'Home is your feed',
-    body: 'Sessions from people you follow, your streak, and stories from today. Switch to For You to see the wider community.',
+    title: 'Your week and your feed',
+    body: 'Set a weekly goal or tap a day to see your sessions. Scroll down for stories, people you follow and the For You feed.',
   },
   {
     target: 'home-actions',

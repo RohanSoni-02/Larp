@@ -7,11 +7,29 @@ import { Icon } from '@/src/components/Icon';
 import { PressableScale } from '@/src/components/PressableScale';
 import type { TourTargetId } from '@/src/features/tour/steps';
 import { TourAnchor } from '@/src/features/tour/TourAnchor';
+import { formatClock } from '@/src/lib/format';
+import { useNow } from '@/src/lib/useNow';
+import { elapsedSec, useSessionStore } from '@/src/stores/session';
 import { fonts, GUTTER, useTheme } from '@/src/theme';
 import { springs } from '@/src/theme/motion';
 
 const BAR_HEIGHT = 62;
 const INSET = 5;
+
+/** Only the live button needs to redraw as seconds tick by. */
+function SessionClock() {
+  const { colors } = useTheme();
+  const active = useSessionStore((s) => s.active);
+  const now = useNow();
+  return (
+    <>
+      <Icon name={active?.runningSince ? 'timer' : 'pause'} size={18} color={colors.accentInk} />
+      <Text numberOfLines={1} allowFontScaling={false} style={[styles.clock, { color: colors.accentInk }]}>
+        {formatClock(elapsedSec(active, now))}
+      </Text>
+    </>
+  );
+}
 
 /** The icon dips and springs back when its tab becomes active. */
 function TabIcon({ focused, children }: { focused: boolean; children: ReactNode }) {
@@ -40,6 +58,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
   const { colors, isDark, elevation } = useTheme();
   const reduceMotion = useReducedMotion();
   const [pillWidth, setPillWidth] = useState(0);
+  const sessionState = useSessionStore((s) => !s.active ? null : s.active.runningSince ? 'running' : 'paused');
 
   const press = (routeKey: string, focused: boolean) => {
     const event = emitter.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
@@ -117,12 +136,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
           onPress={() => press(startRoute.key, false)}
           scale={0.9}
           accessibilityRole="button"
-          accessibilityLabel="Start a practice session"
+          accessibilityLabel={sessionState ? `Return to ${sessionState} practice session` : 'Start a practice session'}
           hitSlop={4}
-          style={[styles.start, { backgroundColor: colors.accent }, !isDark && [styles.startLift, { shadowColor: colors.accent }]]}
+          style={[styles.start, { backgroundColor: colors.accent, paddingLeft: sessionState ? 0 : 3 }, !isDark && [styles.startLift, { shadowColor: colors.accent }]]}
         >
           <TourAnchor id="start" />
-          <Icon name="play" size={22} color={colors.accentInk} />
+          {sessionState ? <SessionClock /> : <Icon name="play" size={22} color={colors.accentInk} />}
         </PressableScale>
       ) : null}
     </View>
@@ -135,6 +154,7 @@ const styles = StyleSheet.create({
   highlight: { position: 'absolute', left: INSET, top: INSET, bottom: INSET, borderRadius: (BAR_HEIGHT - INSET * 2) / 2 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { fontSize: 10.5, letterSpacing: -0.1 },
-  start: { width: BAR_HEIGHT, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, alignItems: 'center', justifyContent: 'center', paddingLeft: 3 },
+  start: { width: BAR_HEIGHT, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, alignItems: 'center', justifyContent: 'center' },
+  clock: { fontFamily: fonts.num, fontSize: 13, fontVariant: ['tabular-nums'] },
   startLift: { shadowOpacity: 0.34, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 5 },
 });

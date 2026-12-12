@@ -1,7 +1,7 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { dayKey } from '@/src/lib/format';
-import { useTheme } from '@/src/theme';
+import { typography, useTheme } from '@/src/theme';
 
 type HeatmapProps = {
   /** local date (YYYY-MM-DD) → minutes practised */
@@ -32,28 +32,52 @@ export function Heatmap({ minutesByDay, weeks = 14 }: HeatmapProps) {
   if (col.length) columns.push(col);
 
   const shade = [colors.heat0, colors.heat1, colors.heat2, colors.heat3, colors.heat4];
+  const caption = [typography.caption, { color: colors.muted }];
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <View style={styles.wrap}>
       <View style={styles.grid} accessibilityLabel={`Practice heatmap for the last ${weeks} weeks`}>
+        <View style={styles.labels}>
+          {['M', '', 'W', '', 'F', '', 'S'].map((label, i) => (
+            <View key={i} style={styles.label}>
+              <Text style={caption}>{label}</Text>
+            </View>
+          ))}
+        </View>
         {columns.map((column, i) => (
           <View key={i} style={styles.col}>
             {column.map((cell) => (
               <View
                 key={cell.key}
-                style={[styles.cell, { backgroundColor: shade[cell.level] }]}
+                style={[
+                  styles.cell,
+                  { backgroundColor: shade[cell.level] },
+                  cell.key === dayKey(end) && { borderWidth: 1.5, borderColor: colors.ink },
+                ]}
                 accessibilityLabel={`${cell.key}: ${Math.round(minutesByDay[cell.key] ?? 0)} minutes`}
               />
             ))}
           </View>
         ))}
       </View>
-    </ScrollView>
+      <View style={styles.legend}>
+        <Text style={caption}>0 min</Text>
+        {shade.map((color) => (
+          <View key={color} style={[styles.swatch, { backgroundColor: color }]} />
+        ))}
+        <Text style={caption}>70+ min</Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: { gap: 12, maxWidth: 420, width: '100%', alignSelf: 'center' },
   grid: { flexDirection: 'row', gap: 3 },
-  col: { gap: 3 },
-  cell: { width: 15, height: 15, borderRadius: 4 },
+  col: { flex: 1, gap: 3 },
+  labels: { width: 16, gap: 3 },
+  label: { flex: 1, justifyContent: 'center' },
+  cell: { width: '100%', aspectRatio: 1, borderRadius: 4 },
+  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
+  swatch: { width: 12, height: 12, borderRadius: 3 },
 });

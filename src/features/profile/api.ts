@@ -1,5 +1,9 @@
+import { subWeeks } from 'date-fns';
+
 import { supabase } from '@/src/lib/supabase';
 import type { Profile } from '@/src/types/app';
+
+import { HISTORY_WEEKS, monday, practiceHistory, type PracticeSession } from './practice';
 
 export async function getMyProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
@@ -142,40 +146,25 @@ export async function getFollowCounts(meId: string, userId: string): Promise<Fol
   };
 }
 
-export type ProfileStats = {
-  totalMinutes: number;
-  sessionCount: number;
-  minutesByDay: Record<string, number>;
-  activeDaysThisWeek: string[];
-};
-
-/** Sessions for the stats row + 14-week heatmap (own profile or public data). */
-export async function getProfileStats(userId: string): Promise<ProfileStats> {
-  const since = new Date();
-  since.setDate(since.getDate() - 7 * 14);
-  const { data, error } = await supabase
-    .from('sessions')
-    .select('started_at, duration_sec')
-    .eq('user_id', userId)
-    .gte('started_at', since.toISOString())
-    .order('started_at', { ascending: true });
-  if (error) throw error;
-
-  const { dayKey } = await import('@/src/lib/format');
-  const minutesByDay: Record<string, number> = {};
-  let totalMinutes = 0;
-  for (const s of data ?? []) {
-    const minutes = s.duration_sec / 60;
-    totalMinutes += minutes;
-    const key = dayKey(s.started_at);
-    minutesByDay[key] = (minutesByDay[key] ?? 0) + minutes;
+/** Match the heatmap exactly, including the partial current week. */
+export async function getProfileStats(userId: string, weekStart = monday(new Date())) {
+  const since = subWeeks(weekStart, HISTORY_WEEKS - 1);
+  const sessions: PracticeSession[] = [];
+  const pageSize = 500;
+  for (;;) {
+    const { data, error } = await supabase
+      .from('sessions')
+      .select('id, skill_id, started_at, duration_sec')
+      .eq('user_id', userId)
+      .gte('started_at', since.toISOString())
+      .order('started_at', { ascending: false })
+      .order('id')
+      .range(sessions.length, sessions.length + pageSize - 1);
+    if (error) throw error;
+    sessions.push(...data);
+    if (data.length < pageSize) break;
   }
-
-  const weekAgo = new Date();
-  weekAgo.setDate(weekAgo.getDate() - 7);
-  const activeDaysThisWeek = Object.keys(minutesByDay).filter((k) => new Date(k) >= weekAgo);
-
-  return { totalMinutes, sessionCount: (data ?? []).length, minutesByDay, activeDaysThisWeek };
+  return practiceHistory(sessions);
 }
 
 export type StreakInfo = { current: number; longest: number; shields: number; shieldDaysUsed: string[] };
